@@ -182,6 +182,21 @@ button:active:not(:disabled){transform:translateY(1px) scale(.98)}
  #panel>section>#pshut{min-height:38px!important;margin-bottom:4px!important}
 }
 
+
+#hud{--dc:200px;--dr:122px;--ds:76px}
+@media (orientation:landscape){#hud{--dc:212px}}
+#ult{right:calc(var(--dr) - 34px + var(--r))!important;bottom:calc(var(--dc) + var(--ds) - 34px + var(--lift) + var(--b))!important;left:auto!important}
+:is(#nade,#whirl,#fball){right:calc(var(--dr) + var(--ds) - 39px + var(--r))!important;bottom:calc(var(--dc) - 39px + var(--lift) + var(--b))!important;left:auto!important}
+:is(#vanish,#bull,#blink){right:calc(var(--dr) - var(--ds) - 31px + var(--r))!important;bottom:calc(var(--dc) - 31px + var(--lift) + var(--b))!important;left:auto!important}
+:is(#snare,#slam,#nova){right:calc(var(--dr) - 31px + var(--r))!important;bottom:calc(var(--dc) - var(--ds) - 31px + var(--lift) + var(--b))!important;left:auto!important}
+#util{right:calc(var(--dr) + var(--ds) + 6px - 28px + var(--r))!important;bottom:calc(var(--dc) - var(--ds) - 6px - 28px + var(--lift) + var(--b))!important;left:auto!important}
+.left #ult{right:auto!important;left:calc(var(--dr) - 34px + var(--l,0px))!important}
+.left :is(#nade,#whirl,#fball){right:auto!important;left:calc(var(--dr) - var(--ds) - 39px + var(--l,0px))!important}
+.left :is(#vanish,#bull,#blink){right:auto!important;left:calc(var(--dr) + var(--ds) - 31px + var(--l,0px))!important}
+.left :is(#snare,#slam,#nova){right:auto!important;left:calc(var(--dr) - 31px + var(--l,0px))!important}
+.left #util{right:auto!important;left:calc(var(--dr) + var(--ds) + 6px - 28px + var(--l,0px))!important}
+#hud{--l:env(safe-area-inset-left,0px)}
+
 </style>
 <div id="home" hidden>
   <div id="spots"></div><div id="fader" aria-hidden="true"></div>
