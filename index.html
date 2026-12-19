@@ -25,7 +25,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><script data-goatcounter="https://discolemonade.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head><body>
 <canvas id="view" aria-label="Game map"></canvas>
 
 <style>
@@ -1717,11 +1718,11 @@ function update(dt){mapTick(dt);
 const row=(k,n)=>`<div class="${n?'':'none'}">${svg(k)}<span>${ITEM[k][0]}<small>${ITEM[k][1]}</small></span><b>${n}</b></div>`,rows=l=>Object.entries(tally(l)).sort((a,b)=>ITEM[b[0]][2]-ITEM[a[0]][2]).map(([k,n])=>row(k,n)).join('');
 function screen(t,m,btn,o={}){$('ttl').textContent=t;$('over').dataset.v=t=='You escaped'?'won':t=='You died'||t=='The portal closed'||t=='Raid abandoned'?'lost':'';$('msg').textContent=m;$('main').textContent=btn;$('how').hidden=!o.how;$('quit').hidden=!o.quit;$('stashb').hidden=$('maps').hidden=mode!='home';$('pset').hidden=mode!='pause';$('halb').hidden=!(mode=='end'&&G?.ar);$('quit').textContent='Give up this raid';
   $('list').hidden=!o.html;$('list').className=o.two?'two':'';$('list').innerHTML=o.html||'';$('stashn').textContent=stashed()?stashed()+' items':'Empty';$('over').hidden=false;$('hud').hidden=mode!='pause'&&mode!='bag';$('main').focus({preventScroll:true});letGo()}
-function play(){S.raids++;S.qsw=0;$('home').hidden=true;newRaid();G.lv0=S.lvl;resume()}
+function play(){gc('raid-start/'+(MAPS[S.map]?.need<=S.lvl?S.map:'wilds'),'Raid started');S.raids++;S.qsw=0;$('home').hidden=true;newRaid();G.lv0=S.lvl;resume()}
 function resume(){mode='play';$('toast').hidden=true;$('over').hidden=$('kit').hidden=true;$('hud').hidden=false;home=rest();last=0;document.activeElement?.blur()}
 function pause(){mapClose();mode='pause';screen('Paused','The clock is stopped. Take your time.','Keep going',{quit:true,how:!G.ar});if(G.ar)$('quit').textContent=G.rest>0&&G.w?'Leave with your score':'Give up, and take the fall'}
 let endBag=false;
-function end(why){if(mode!='play')return;mapClose();if(G.fog&&!G.ar)fogStore(MAP.id,G.fog);if(G.ar)return arEnd(why);mode='end';const won=why=='won',s=Math.ceil(G.t),left=(s/60|0)+':'+String(s%60).padStart(2,'0'),lost=[];let note='';endBag=false;if(won&&G.free)spend('bandage');const b=[...flat(G.bag),...flat(G.pouch||[])];
+function end(why){if(mode!='play')return;if(!G.ar)gc('raid-end/'+(why=='won'?'escaped':'died'),why=='won'?'Escaped a raid':'Died in a raid');mapClose();if(G.fog&&!G.ar)fogStore(MAP.id,G.fog);if(G.ar)return arEnd(why);mode='end';const won=why=='won',s=Math.ceil(G.t),left=(s/60|0)+':'+String(s%60).padStart(2,'0'),lost=[];let note='';endBag=false;if(won&&G.free)spend('bandage');const b=[...flat(G.bag),...flat(G.pouch||[])];
   if(won){for(const e of G.pouch||[])give(e.k,e.n);pack=G.bag.filter(e=>!REC[e.k]).map(({k,n})=>({k,n}));for(const k of b)if(REC[k]){if(!S.rec.includes(REC[k])){S.rec.push(REC[k]);note+=` You learned a recipe: ${ITEM[REC[k]][0]}.`}else{G.gold+=25;note+=' You sold a recipe you already knew for 25 gold.'}}
     const w=Math.min(22,7+G.hits);for(const n in G.worn){const k=G.worn[n];if(k&&!basic(k)){const c=cond(k)[1];G.worn[n]=wornTo(k,c-w);if(c>25&&c-w<=25)note+=` Your ${ITEM[k][0].toLowerCase()} needs repair.`}}
     worn={...G.worn};S.hp=Math.max(1,G.p.hp);S.gold+=G.gold;S.streak=(S.streak||0)+1;qHit('esc',1,MAP.id);qHit('runs');const m=mult(S.streak),x=Math.round((SURV[MAP.id]||60)*m);G.rep={m,sx:S.lvl<MAXLV?x:0};if(S.lvl<MAXLV)G.xp+=x;earn(x)}
@@ -1804,7 +1805,7 @@ function titleScreen(){mode='menu';G=null;$('title').hidden=false;$('cls').hidde
 function menuHero(o){const e=$('mhero');if(!e)return;paintFront(e,o.cls||'rogue',o.worn||{},o.lk,0,{bust:true});return;const x=e.getContext('2d'),r=Math.min(2,devicePixelRatio||1);e.width=64*r;e.height=64*r;x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,64,64);const real=c,cl=S.cls;try{S.cls=o.cls||'rogue';c=x;x.translate(32,40);const k=o.cls=='warrior'?.85:1;x.scale(k*1.55,k*1.55);oval(0,9,14,6,'#00000055');hero({x:0,y:0,a:-Math.PI/2,hit:0},0,o.worn||{},'crossbow',1)}catch{}finally{c=real;S.cls=cl}}
 function menuBar(){const i=lastSlot(),o=F.slots[i],n=F.slots.filter(Boolean).length;$('mres').hidden=!o;if(o){$('mresx').textContent=titleOf(o)+(o.gold!=null?` · ${o.gold} gold`:'')+(MAPS[o.map]?` · ${MAPS[o.map].name.replace(/^The /,'')}`:o.map=='arena'?' · Arena':'');menuHero(o)}$('mnew').classList.toggle('gold',!o);$('mload').hidden=!n;$('msave').textContent=n?'Saved on this device':''}
 function loadSlot(i){if(!F.slots[i])return;F.cur=i;adopt(F.slots[i]);store();goHome()}
-function newGame(i,name,lk){retire(F.slots[i]);F.cur=i;adopt({...starter(),cls:newCls,gv:2,name,lk});save();goHome()}
+function newGame(i,name,lk){gc('new-character/'+newCls,'New '+newCls);retire(F.slots[i]);F.cur=i;adopt({...starter(),cls:newCls,gv:2,name,lk});save();goHome()}
 $('mres').addEventListener('click',()=>csOpen(lastSlot()));
 /* ---------- Character select: your hero in torchlight, WoW style ---------- */
 let csI=0,csRaf=0;
@@ -2216,6 +2217,10 @@ function mapDraw(){if(!mapOn)return;if(mode!='play'||!G){mapClose();return}if(ma
   {const [q,u]=P(G.p.x,G.p.y);x.save();x.translate(q,u);x.rotate(G.p.a);x.fillStyle='#ffd27a';x.strokeStyle='#0b0908';x.lineWidth=2;x.beginPath();x.moveTo(9,0);x.lineTo(-6,-6);x.lineTo(-3,0);x.lineTo(-6,6);x.closePath();x.fill();x.stroke();x.restore()}
   mapRaf=requestAnimationFrame(()=>setTimeout(mapDraw,calm?200:50))}
 $('qm').addEventListener('click',e=>{e.preventDefault();mapToggle()});$('mapx').addEventListener('click',mapClose);
+/* ---------- Play stats sent to GoatCounter: raids, results and how long people play. Nothing personal ---------- */
+const gcQ=[];function gc(path,title){try{const g=window.goatcounter;if(g&&g.count){while(gcQ.length){const e=gcQ.shift();g.count(e)}g.count({path,title:title||path,event:true})}else if(gcQ.length<40)gcQ.push({path,title:title||path,event:true})}catch{}}
+let gcPlay=0,gcLast=0;const GCMARK=[5,10,20,30,60,90,120];
+setInterval(()=>{const now=Date.now();if(!document.hidden&&gcLast&&now-gcLast<20000)gcPlay+=now-gcLast;gcLast=now;const m=gcPlay/60000;for(const k of GCMARK)if(m>=k&&!gc['m'+k]){gc['m'+k]=1;gc('session-'+k+'min','Played '+k+' minutes in one sitting')}},10000);
 /* ---------- Drawing helpers ---------- */
 setMap(MAPS[S.map]?.need<=S.lvl?S.map:'wilds');const cam={x:START.x,y:START.y},INK='#17110f',night=document.createElement('canvas'),nc=night.getContext('2d'),NS=.25;let vw=1,vh=1,Z=1,ZB=1,D=1,zoom=1,edge=null;
 let dDrop=0,fpsW=[],fpsT=0,dLast=0;const dTop=()=>Math.min(devicePixelRatio||1,[1,1.5,2][typeof gfx=='number'?gfx:2]);function size(){const D0=dTop();D=Math.max(Math.min(D0,1),D0-dDrop);vw=cv.clientWidth;vh=cv.clientHeight;cv.width=vw*D;cv.height=vh*D;night.width=Math.ceil(vw*NS);night.height=Math.ceil(vh*NS);ZB=Math.sqrt(vw*vh/(470*810));edge=c.createRadialGradient(vw/2,vh/2,Math.min(vw,vh)*.45,vw/2,vh/2,Math.hypot(vw,vh)*.56);edge.addColorStop(0,'#05060c00');edge.addColorStop(1,'#05060cb0')}
@@ -2461,7 +2466,7 @@ function waveOf(w){let q=w*7919%2147483647||7;const r=()=>(q=q*16807%2147483647)
   if(boss)for(let i=0;i<(w>=30?2:1);i++){const j=(w/5-1+i)%6,b=['wilds','marsh','foundry','camp','hollow','barrow'][j];L.push({k:'ogre',z:BKIND[b]?'wilds':b,bk:BKIND[b]?b:undefined})};
   let el=w<4||boss&&w<15?0:Math.min(4,1+Math.floor((w-4)/6));for(let i=0;i<n;i++){const z=zs[r()*zs.length|0],k=r()<.62?'goblin':'wolf',o={k,z,br:r()<.5?1:0};if(el>0&&i%3==1){el--;o.el=k=='wolf'?'dire':r()<.5?'captain':'grave'}L.push(o)}return L}
 const tough=w=>1.125**(w-1),hurts=w=>.7*1.085**(w-1);
-function arStart(){ZI=null;setMap('arena');G={ar:1,worn:{...worn}};const st=stats(worn);
+function arStart(){gc('arena-start','Arena started');ZI=null;setMap('arena');G={ar:1,worn:{...worn}};const st=stats(worn);
   G={v:11,ar:1,map:'arena',s0:{...MAP.d.START},w:0,at:0,q:[],rest:4,qt:0,dm:1,bk:0,ev:'',had:{},burns:[],base:GUN(),traps:[],cds:{snare:0,vanish:0,whirl:0,slam:0,bull:0,fball:0,nova:0,blink:0},hits:0,max:8,gold:0,xp:0,zones:[],rocks:[],id:1,worn:{...worn},st,healCd:0,free:false,p:{...MAP.d.START,vx:0,vy:0,shield:st.shield,hp:st.hp,a:-Math.PI/2,cd:0,hit:0,noise:0,still:0,bush:false,chg:0,sw:0,blade:false},gun:GUN(),shells:0,prep:0,tap:0,loud:0,full:0,t:T.raidTime,ex:{x:-9999,y:-9999,in:0},bombsLeft:S.cls=='rogue'?T.firebomb.start+(st.e.bomb||0):0,foes:[],shots:[],bombs:[],drops:[],fx:[],txt:[],bag:[],pouch:[],area:'',wave:1e9,kills:0,spotted:0,chests:[],lvl0:S.lvl};
   START=G.s0;zoom=1;cam.x=G.p.x;cam.y=G.p.y;$('home').hidden=true;G.ban={s:'Onslaught',u:'Hold out as long as you can',l:3.200};resume()}
 function arSpawn(o){const p=G.p,g=ring0(4,392,.785).map(([x,y])=>({x,y,d:Math.hypot(x-p.x,y-p.y)})).sort((a,b)=>b.d-a.d),s=g[o.k=='ogre'?0:Math.random()*2|0],f=foe(o.k,[[s.x,s.y]],0);f.z=o.z;f.bk=o.bk;as(f);f.x+=rnd(26,-26);f.y+=rnd(26,-26);
