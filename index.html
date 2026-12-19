@@ -252,12 +252,19 @@ button.spot:active:not(:disabled){transform:translate(-50%,-50%) scale(.98)!impo
 
 
 .qwait{opacity:.6;grid-template-columns:1fr!important;border-style:dashed!important}
+
+#home.inb #hbar{padding-top:calc(10px + env(safe-area-inset-top,0px))!important}
+#hnav{top:var(--navt,110px)!important;left:0!important;right:0!important;width:min(640px,100%)!important;margin:auto!important;padding:0 calc(14px + var(--sr)) 0 calc(14px + var(--sl))!important}
+#hdock.in{grid-template-columns:auto auto auto 1fr}
+#hdock #hback{pointer-events:auto;min-height:44px;padding:0 14px;background:var(--panel);color:var(--ink);border:2px solid var(--go);font-size:17px;white-space:nowrap}
+#hback .hbs{display:none}@media (max-width:400px){#hdock.in{gap:6px}#hdock #hback{padding:0 10px}#hback .hbl{display:none}#hback .hbs{display:inline}#hdock.in #hraid{font-size:16px}}@media (max-width:340px){#hback .hbs{display:none}}
+
 </style>
 <div id="home" hidden>
   <div id="spots"></div><div id="fader" aria-hidden="true"></div>
   <div id="hbar"><div><b id="hlv"></b><span id="hgold"></span><div><span id="hxpt"></span><div class="bar xpb"><i id="hxp"></i></div></div><div><span id="hhpt"></span><div class="bar"><i id="hhp"></i></div></div><span id="hbuff" hidden></span></div><span id="hsave"></span></div>
-  <div id="hnav" hidden><button type="button" id="hback" class="backb" aria-label="Back to Duskraid">← Duskraid</button><b id="hplace"></b></div><button type="button" id="hhelp" aria-label="Guides">?</button>
-  <div id="hdock"><button type="button" id="hcls">Menu</button><button type="button" id="hkit">Character</button><button type="button" id="hraid">Go on a raid</button></div>
+  <div id="hnav" hidden><b id="hplace"></b></div><button type="button" id="hhelp" aria-label="Guides">?</button>
+  <div id="hdock"><button type="button" id="hback" aria-label="Back to Duskraid" hidden>← <span class="hbl">Duskraid</span><span class="hbs">Back</span></button><button type="button" id="hcls">Menu</button><button type="button" id="hkit">Character</button><button type="button" id="hraid">Go on a raid</button></div>
 </div>
 
 <div id="over" hidden><section id="card" aria-live="polite">
@@ -1940,7 +1947,7 @@ const ROOM={tall:{w:380,h:690,quest:[95,64],ench:[285,64],cook:[95,190],work:[28
 const SPOT={cook:'Cooking fire',work:'Workbench',heal:'Healing bench',smith:'Blacksmith',stash:'Stash',bed:'Bed',train:'Training dummy',shop:'Merchant',quest:'Bounty board',ench:'Enchanting',house:'Your house',infirm:'Infirmary',smithy:'Blacksmith',keep:'The Keep'};
 let hv=null,openP='',talSel='steady';
 $('spots').innerHTML=Object.keys(SPOT).map(k=>`<button type="button" class="spot" id="sp-${k}"><span>${k=='stash'?'<i class="kc" aria-hidden="true">B</i>':''}${SPOT[k]}<small></small></span></button>`).join('');
-function goHome(){if(cloud.wait)return take(cloud.wait);if(dDrop){dDrop=0;size()}if(mode!='home'){place='town';$('hnav').hidden=true;$('home').classList.remove('inb')}mode='home';G=null;hv=null;refill();$('home').hidden=false;$('title').hidden=$('cls').hidden=$('over').hidden=$('hud').hidden=$('kit').hidden=$('panel').hidden=true;letGo();bar();$('hraid').focus({preventScroll:true});const n=(S.lvl>=T.snare.level)+(S.lvl>=T.vanish.level)+(S.lvl>=ULT.level);if(n>S.seen){const W1=S.cls=='warrior',M1=S.cls=='mage',a=M1?'Frost Nova: freeze everyone close to you.':W1?'Whirlwind: spin and hit everyone around you while you move.':'Snare trap: drop it at your feet to hold the first enemy who steps on it.',b=M1?'Blink: step through space the way you\'re moving.':W1?'Bull Rush: charge the way you\'re moving. Nothing can hurt you on the way.':'Vanish: disappear for 3 seconds, and your next backstab hits harder.';const u='Your ultimate, '+ULT[S.cls||'rogue'].n+', is ready to charge up.',l=[a,b,u].slice(S.seen,n);toast((l.length>1?'New abilities. ':'New ability. ')+(l.length>2?u:l.join(' '))+' See them all under Character, then Abilities.',8000);S.seen=n;save()}if(S.tre){S.tre=0;save();toast('Talents have been rebuilt: two paths with 40 talents for your class, and new utility skills. All your points are back to spend at the talent board.',9000)}welcome()}
+function goHome(){if(cloud.wait)return take(cloud.wait);if(dDrop){dDrop=0;size()}if(mode!='home'){place='town';$('hnav').hidden=true;$('home').classList.remove('inb');$('hback').hidden=true;$('hdock').classList.remove('in')}mode='home';G=null;hv=null;refill();$('home').hidden=false;$('title').hidden=$('cls').hidden=$('over').hidden=$('hud').hidden=$('kit').hidden=$('panel').hidden=true;letGo();bar();$('hraid').focus({preventScroll:true});const n=(S.lvl>=T.snare.level)+(S.lvl>=T.vanish.level)+(S.lvl>=ULT.level);if(n>S.seen){const W1=S.cls=='warrior',M1=S.cls=='mage',a=M1?'Frost Nova: freeze everyone close to you.':W1?'Whirlwind: spin and hit everyone around you while you move.':'Snare trap: drop it at your feet to hold the first enemy who steps on it.',b=M1?'Blink: step through space the way you\'re moving.':W1?'Bull Rush: charge the way you\'re moving. Nothing can hurt you on the way.':'Vanish: disappear for 3 seconds, and your next backstab hits harder.';const u='Your ultimate, '+ULT[S.cls||'rogue'].n+', is ready to charge up.',l=[a,b,u].slice(S.seen,n);toast((l.length>1?'New abilities. ':'New ability. ')+(l.length>2?u:l.join(' '))+' See them all under Character, then Abilities.',8000);S.seen=n;save()}if(S.tre){S.tre=0;save();toast('Talents have been rebuilt: two paths with 40 talents for your class, and new utility skills. All your points are back to spend at the talent board.',9000)}welcome()}
 const pct=(a,b)=>clamp(a/b*100,0,100)+'%',showSave=()=>{$('hsave').textContent='Saved on this device';menuBar()};
 function bar(){const st=stats(worn),h=hpNow(),n=points(),top=S.lvl>=MAXLV;$('hlv').textContent=S.name||titleOf(S);$('hgold').textContent=S.gold+' gold';$('hxpt').textContent=(S.name?`Level ${S.lvl} ${CN[S.cls||'rogue'].toLowerCase()}`:top?'Highest level':`${S.xp} of ${needXp(S.lvl)} XP`);$('hxp').style.width=top?'100%':pct(S.xp,needXp(S.lvl));$('hhpt').textContent=`${h} of ${st.hp} health`;$('hhp').style.width=pct(h,st.hp);
   const b=Object.values(S.buff).map(k=>ITEM[k][0]);$('hbuff').textContent=b.length?'Next raid: '+b.join(', '):'';$('hbuff').hidden=!b.length;showSave();
@@ -2086,8 +2093,8 @@ const ROOMS={
  infirm:{tall:{w:380,h:380,heal:[105,170],bed:[275,170],hero:[190,300]},wide:{w:700,h:322,heal:[200,150],bed:[500,150],hero:[350,262]}},
  smithy:{tall:{w:380,h:340,smith:[190,160],hero:[190,272]},wide:{w:600,h:322,smith:[300,150],hero:[300,262]}}};
 const houseLv=()=>Math.max(S.st.work||1,S.st.ench||1,S.st.cook||1),forgeLv=()=>1+Math.min(2,S.bagLv||0);
-function navTop(){}
-function goPlace(p){letGo();navTop();$('home').classList.toggle('inb',!!PLACES[p]&&p!='town');if(p!=place&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const f=$('fader');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}if(!PLACES[p])p='town';place=p;hv=null;$('hnav').hidden=p=='town';$('hplace').textContent=PNAME[p]||'';$('spots').dataset.place=p;bar();(p=='town'?$('hraid'):$('hback')).focus({preventScroll:true})}
+function navTop(){const r=$('hbar').getBoundingClientRect();$('hnav').style.setProperty('--navt',(r.bottom+4)+'px')}
+function goPlace(p){letGo();$('hback').hidden=!PLACES[p]||p=='town';$('hdock').classList.toggle('in',!$('hback').hidden);navTop();$('home').classList.toggle('inb',!!PLACES[p]&&p!='town');if(p!=place&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const f=$('fader');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}if(!PLACES[p])p='town';place=p;hv=null;$('hnav').hidden=p=='town';$('hplace').textContent=PNAME[p]||'';$('spots').dataset.place=p;bar();(p=='town'?$('hraid'):$('hback')).focus({preventScroll:true})}
 const KEEPMSG=["The gates of the Keep are barred, and the old lord's banners hang in rags.","Something stirs behind the walls of the Keep. Its story begins in a coming update."];
 /* ---------- Town art ---------- */
 function roof(x,yb,wb,wt,h,col,dk,ln){const L=x-wb/2,Rr=x+wb/2,tl=x-wt/2,tr=x+wt/2,yt=yb-h;
