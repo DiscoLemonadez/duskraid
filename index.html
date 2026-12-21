@@ -1122,7 +1122,61 @@ function shDarkCv(){if(SHP.dk)return SHP.dk;const w=SHW,h=SHH,a=new Float32Array
   for(let i=0;i<a.length;i++){const q=Math.min(1,Math.max(0,(a[i]-.18)/.7));id.data[i*4]=r*.5;id.data[i*4+1]=g*.5;id.data[i*4+2]=bb*.5;id.data[i*4+3]=Math.round(255*q*q*(3-2*q))}
   x.putImageData(id,0,0);return SHP.dk=v}
 function shNight(cx,cy){if(!SHP||!G)return;const v=shDarkCv();nc.save();nc.globalCompositeOperation='source-over';nc.globalAlpha=.86;nc.imageSmoothingEnabled=true;
-  nc.setTransform(NS*Z,0,0,NS*Z,artEX*NS/D,artEY*NS/D);nc.drawImage(v,0,0,W,H);nc.restore()}
+  nc.setTransform(NS*Z,0,0,NS*Z,artEX*NS/D,artEY*NS/D);nc.drawImage(v,0,0,W,H);
+  /* beyond the map rectangle (seen near the edges, more so with the wider cameras): the same darkness, full strength */
+  const [r,g,b]=[0,1,2].map(i=>parseInt(SHP.th[0].slice(1+i*2,3+i*2),16)>>1),E=4000;nc.fillStyle=`rgb(${r},${g},${b})`;nc.beginPath();nc.rect(-E,-E,W+2*E,H+2*E);nc.rect(0,0,W,H);nc.fill('evenodd');nc.restore()}
+
+/* ---------- Spawns (engine helper): a fresh start and portal every raid, torches and chests that fit the map ----------
+   Per map, once (from the final shapes, walls, water and the path grid):
+   - start and portal candidates: open clearings (no wall, obstacle, water, lava or edge darkness within ~65 / ~85),
+     reachable, away from boss lairs, wolf dens and the boss's chest
+   - chest candidates: tucked spots (against walls, in pockets and dead ends, by tents, fires, graves and ruins), never
+     on a road, in water or lava, in an obstacle or outside the edge
+   - torches: the map's own torches, minus any that ended up in an obstacle, in water or lava, outside the edge, or
+     standing alone in the open (kept: on walls and gates, by graves, ruins and crates, in camps, along roads)
+   Per raid: seeded (the daily challenge seed for the daily raid, so everyone gets the same layout that day). The start
+   is at least 40% of the map from the portal, the path to it is not absurdly long, no lair next to the start; enemies
+   near the start are moved off by stage() as before. The very first raid keeps the fixed, gentle layout. */
+let SR=Math.random;
+const spRng=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const spHash=s=>{let h=2166136261;for(const ch of String(s))h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0};
+const spPick=a=>a[SR()*a.length|0],spShuf=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=SR()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}return b};
+const SPMAPS={wilds:1,camp:1,hollow:1,barrow:1,marsh:1,foundry:1},SPHI=4400;let spForce=null;
+/* the raid's seed: the daily challenge's key (same layout for everyone that day), a test's forced seed, or a fresh one */
+function spSeed(){const k=spForce!=null?spForce:dlyGo?spHash(dlyGo.key+'|'+MAP.id):(Math.random()*4294967296)>>>0;SR=spRng(k);return k}
+const spD2=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const spRect=(x,y,[a,b,w,h])=>Math.hypot(x-clamp(x,a,a+w),y-clamp(y,b,b+h));
+function spPrep(O){if(!SPMAPS[MAP.id])return;if(O.SPC&&O.SPCL===O.LAIRS&&O.SPCS===!!SHP){TORCH=O.TORCH;return}
+  /* the boss's chest: lairs() ran before the map's spots were nudged clear of the new edges; put every lair chest on open ground */
+  for(const l of O.LAIRS){const q=l[1];if(q&&!openAt(q[0],q[1],24)){const n=near0(q[0],q[1],26,160);if(n)l[1]=n}}
+ const lair=O.LAIRS.flatMap(l=>[l[0][0],l[0][1],l[1]]),bad=(x,y)=>lair.some(q=>Math.hypot(x-q[0],y-q[1])<360)||DENS.some(q=>Math.hypot(x-q[0],y-q[1])<240);
+  const thin=(L,g)=>{const o=[];for(const q of L)if(!o.some(p=>spD2(p,q)<g))o.push(q);return o},grid=(st,ok)=>{const o=[];for(let y=st;y<H-st/2;y+=st)for(let x=st;x<W-st/2;x+=st)if(ok(x,y))o.push([x,y]);return o};
+  const sc=thin([...O.STARTS.filter(q=>!bad(...q)),...grid(60,(x,y)=>openAt(x,y,64)&&!bad(x,y))],150);
+  const ec=thin([...O.PORTS.filter(q=>openAt(q[0],q[1],60)&&!bad(...q)),...grid(60,(x,y)=>openAt(x,y,84)&&!bad(x,y))],150);
+  /* chests: how tucked in a spot is (rays that meet a wall, obstacle or water within 120) plus what stands next to it */
+  const tuck=(x,y)=>{let n=0;for(let i=0;i<16;i++){const a=i*.3927;for(let d=40;d<=120;d+=20){const X=x+Math.cos(a)*d,Y=y+Math.sin(a)*d;if(solid(X,Y,3)||wet(X,Y,3)){n++;break}}}return n/16};
+  const near=(x,y)=>STONE.some(q=>spRect(x,y,q)<56)||WOOD.some(q=>spRect(x,y,q)<56)||TOMBS.some(q=>spRect(x,y,q)<80)||CRATES.some(([a,b])=>Math.hypot(x-a-25,y-b-25)<95)||TENTS.some(([a,b,r])=>Math.hypot(x-a,y-b)<r+90)||Math.hypot(x-FIRE[0],y-FIRE[1])<170||PILLARS.some(([a,b,r])=>Math.hypot(x-a,y-b)<r+80);
+  const cc=[];for(const [x,y] of grid(40,(x,y)=>openAt(x,y,26)&&!wet(x,y,44)&&!onRoad(x,y,48))){const t=tuck(x,y),s=t+(near(x,y)?.5:0);if(s>=.35)cc.push([x,y,s])}
+  O.SPC={sc,ec,cc};O.SPCL=O.LAIRS;O.SPCS=!!SHP;
+  /* torches */
+  if(!O.TORCH0)O.TORCH0=O.TORCH;const T0=O.TORCH0;O.TORCH=T0.filter(([x,y])=>{if(x<8||y<8||x>W-8||y>H-8||SHP&&shB(x,y))return false;
+    const wall=STONE.some(q=>spRect(x,y,q)<30)||WOOD.some(q=>spRect(x,y,q)<30),road=onRoad(x,y,44),thing=wall||TOMBS.some(q=>spRect(x,y,q)<60)||TENTS.some(([a,b,r])=>Math.hypot(x-a,y-b)<r+200)||Math.hypot(x-FIRE[0],y-FIRE[1])<300||PILLARS.some(([a,b,r])=>Math.hypot(x-a,y-b)<r+60)||CRATES.some(([a,b])=>Math.hypot(x-a-25,y-b-25)<80);
+    if(wet(x,y,6)&&!road&&!wall)return false;return thing||road});
+  O.TORCHX=T0.length-O.TORCH.length;TORCH=O.TORCH}
+/* start, boss lair and portal for this raid */
+function spLayout(O){const H2=spD2,maxd=Math.max(W,H);
+  const fixed=()=>{const s=O.STARTS[0]||[START.x,START.y],L=O.LAIRS.find(l=>H2(l[0][0],s)>760)||O.LAIRS[0],far=O.PORTS.filter(q=>H2(q,s)>1250&&H2(q,L[0][0])>430),ex=(far.length?far:O.PORTS).slice().sort((a,b)=>H2(b,s)-H2(a,s))[0];return{s,L,ex}};
+  if(!O.SPC||S.raids<=1)return fixed();const C=O.SPC;
+  for(let t=0;t<60;t++){const s=spPick(C.sc),Ls=O.LAIRS.filter(l=>H2(l[0][0],s)>760);if(!Ls.length)continue;const L=spPick(Ls),f=field(s[0],s[1]);
+    const ok=C.ec.filter(q=>H2(q,s)>=.4*maxd&&H2(q,L[0][0])>430&&f[cell(q[0],q[1])]>0&&f[cell(q[0],q[1])]*CELL<=SPHI);if(ok.length)return{s,L,ex:spPick(ok),f}}
+  return fixed()}
+/* tier-0 chests from the tucked-in spots (best ones a little more likely), same count and spacing rules as before */
+function spChests(L,s,N){const C=MAP.d.SPC;if(!C)return;const f=L.f||field(START.x,START.y);
+  const q=C.cc.map(p=>[p,SR()*(.6+p[2])]).sort((a,b)=>b[1]-a[1]).map(a=>a[0]);
+  for(const [x,y] of q){if(s.length>=N)break;if(Math.hypot(x-START.x,y-START.y)<200||Math.hypot(x-L.best[0],y-L.best[1])<=160||f[cell(x,y)]<0||s.some(o=>Math.hypot(o[0]-x,o[1]-y)<240))continue;s.push([x,y])}}
+/* one more chest spot at least `gap` from (x,y) (quest vault), or a new portal spot (the portal-collapse event) */
+function spChest1(o,gap){const C=MAP.d.SPC;if(!C)return null;const L=C.cc.filter(([x,y])=>Math.hypot(x-o.x,y-o.y)>=gap&&!G.chests.some(h=>Math.hypot(h.x-x,h.y-y)<160));return L.length?(q=>[q[0],q[1]])(L[Math.random()*L.length|0]):null}
+function spExit2(o){const C=MAP.d.SPC;if(!C||!G)return null;const L=C.ec.filter(q=>Math.hypot(q[0]-o.x,q[1]-o.y)>=700&&Math.hypot(q[0]-G.p.x,q[1]-G.p.y)>=500);return L.length?L[Math.random()*L.length|0].slice():null}
 
 function setMap(id){if(MAP?.id==id)return;ZI=null;MAP=id=='arena'?ARENA:id=='depths'?DEPTHS:MAPS[id]||MAPS.wilds;const O=MAP.d;({START,EXITS,STONE,WOOD,TOMBS,CRATES,TENTS,FIRE,PILLARS,ROADS,ROUTES,DENS,SPOTS,GUNSPOTS,BEST,EDGES,AREAS,TORCH,BUSH}=O);MOAT=O.MOAT||[];BOG=O.BOG||[];Object.assign(T,BASET,MAP.foes||{});memo.clear();sd=41;shapeRaster(id);
   TREES=[];const [pw,wx,wy,ww,wh]=MAP.wood;for(let i=0;i<(SHAPES[id]?4000:1600)&&TREES.length<(id=='arena'||id=='depths'?0:id=='foundry'?70:135);i++){const wood=sr()<pw,x=wood?wx+sr()*ww:30+sr()*(W-60),y=wood?wy+sr()*wh:30+sr()*(H-60),r=26+sr()*13;
@@ -1131,7 +1185,7 @@ function setMap(id){if(MAP?.id==id)return;ZI=null;MAP=id=='arena'?ARENA:id=='dep
   const reg=(o,k,x0,y0,x1,y1)=>{for(let y=Math.max(0,(y0-50)/BK|0);y<=Math.min(BH-1,(y1+50)/BK|0);y++)for(let x=Math.max(0,(x0-50)/BK|0);x<=Math.min(BW-1,(x1+50)/BK|0);x++)BR[y*BW+x][k].push(o)};
   RECT.forEach(o=>reg(o,0,o[0],o[1],o[0]+o[2],o[1]+o[3]));ROUND.forEach(o=>reg(o,1,o[0]-o[2],o[1]-o[2],o[0]+o[2],o[1]+o[2]));MOAT.forEach(o=>reg(o,2,o[0],o[1],o[0]+o[2],o[1]+o[3]));shapeSet(id,reg);
   WALL=new Uint8Array(GW*GH);for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const X=(x+.5)*CELL,Y=(y+.5)*CELL;WALL[y*GW+x]=solid(X,Y,17)||wet(X,Y,17)?1:0}field0=field(START.x,START.y);if(!O.LAIRS){O.STARTS=STARTS0.map(q=>near0(...q,30)).filter(Boolean);O.PORTS=[...EXITS,...PORTS0].map(q=>near0(...q,60)||near0(...q,40)).filter(Boolean).filter((q,i,l)=>l.findIndex(z=>Math.hypot(z[0]-q[0],z[1]-q[1])<150)==i);O.LAIRS=lairs(O)}
-  if(id!='wilds'&&!O.fixed){O.fixed=1;for(const k of ['EXITS','DENS','SPOTS','GUNSPOTS','EDGES'])O[k]=O[k].map(nudge);O.ROUTES=O.ROUTES.map(r=>r.map(nudge));O.BEST=nudge(O.BEST);({EXITS,DENS,SPOTS,GUNSPOTS,EDGES,ROUTES,BEST}=O)}
+  if(id!='wilds'&&!O.fixed){O.fixed=1;for(const k of ['EXITS','DENS','SPOTS','GUNSPOTS','EDGES'])O[k]=O[k].map(nudge);O.ROUTES=O.ROUTES.map(r=>r.map(nudge));O.BEST=nudge(O.BEST);({EXITS,DENS,SPOTS,GUNSPOTS,EDGES,ROUTES,BEST}=O)}spPrep(O);
   if(!O.BUSH){O.BUSH=[];for(let i=0;i<2500&&O.BUSH.length<46;i++){const x=60+sr()*(W-120),y=120+sr()*(H-420);if(solid(x,y,42)||wet(x,y,30)||onRoad(x,y,52)||O.BUSH.some(([a,b])=>Math.hypot(a-x,b-y)<150)||SPOTS.some(([a,b])=>Math.hypot(a-x,b-y)<60))continue;O.BUSH.push([x,y,36])}}BUSH=O.BUSH}
 /* Deep water and molten metal: you can't walk there, but you can see and shoot across */
 const wet=(x,y,r)=>{for(const [a,b,w,h] of bk(x,y)[2]){const dx=x-clamp(x,a,a+w),dy=y-clamp(y,b,b+h);if(dx*dx+dy*dy<r*r||(!dx&&!dy))return true}return false};
@@ -1953,12 +2007,12 @@ function near0(x,y,r,max=420){if(openAt(x,y,r))return[x,y];for(let d=20;d<max;d+
 const anySpot=(r=24,from,gap=0)=>{for(let i=0;i<80;i++){const x=rnd(W-60,60),y=rnd(H-120,60);if(openAt(x,y,r)&&!(from&&Math.hypot(x-from.x,y-from.y)<gap))return[Math.round(x),Math.round(y)]}return null};
 const STARTS0=[[1200,2800],[230,2740],[2170,2740],[100,1560],[2300,1640]],PORTS0=[[170,2800],[2230,2800],[1200,2860],[90,1480],[2310,1500]];
 function lairs(O){const own=[MAP.bossAt,BEST],l=[own];for(const [,x,y,w,h] of AREAS.slice(0,3)){if(BEST[0]>x-60&&BEST[0]<x+w+60&&BEST[1]>y-60&&BEST[1]<y+h+60)continue;const a=near0(x+w/2,y+h/2,54,260);if(!a)continue;let b=null,ch=null;for(let i=0;i<24&&!(b&&ch);i++){const q=i*.785,d=130+(i>>3)*35,X=Math.round(a[0]+Math.cos(q)*d),Y=Math.round(a[1]+Math.sin(q)*d);if(!b&&openAt(X,Y,46))b=[X,Y];else if(!ch&&openAt(X,Y,26))ch=[X,Y]}if(b&&ch)l.push([[a,b],ch])}return l}
-function layout(){const O=MAP.d,H2=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),s=pick(O.STARTS);START={x:s[0],y:s[1]};
-  const L=shuf(O.LAIRS).find(l=>H2(l[0][0],s)>760)||O.LAIRS[0],far=O.PORTS.filter(q=>H2(q,s)>1250&&H2(q,L[0][0])>430),ex=far.length?pick(far):O.PORTS.slice().sort((a,b)=>H2(b,s)-H2(a,s))[0];
+function layout(){const O=MAP.d,H2=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),P=spLayout(O),s=P.s;START={x:s[0],y:s[1]};
+  const L=P.L,ex=P.ex,LF=P.f;
   /* About half of the patrols walk somewhere new */
   const routes=ROUTES.map(r=>{if(Math.random()<.5)return r;const a=anySpot(24,START,520);if(!a||H2(a,L[0][0])<230)return r;const o=[a];for(let i=0;i<14&&o.length<3;i++){const q=rnd(TAU),d=rnd(420,170),p=near0(o[o.length-1][0]+Math.cos(q)*d,o[o.length-1][1]+Math.sin(q)*d,24,60);if(p&&H2(p,s)>440&&Math.abs(field0[cell(p[0],p[1])]-field0[cell(...o[o.length-1])])<16)o.push(p)}return o.length>1?o:r});
   const dens=DENS.map(d=>{if(Math.random()<.45)return d;return anySpot(24,START,520)||d}),spots=[];for(let i=0;i<10;i++){const a=anySpot(26,START,260);if(a&&![...SPOTS,...spots].some(q=>H2(q,a)<170)&&!onRoad(a[0],a[1],46)&&H2(a,L[1])>200)spots.push(a)}
-  return{s,ex,boss:L[0],best:L[1],routes,dens,spots}}
+  return{s,ex,boss:L[0],best:L[1],routes,dens,spots,f:LF}}
 /* Now and then a raid has a twist */
 const EVENTS={fog:['Thick fog','Enemies can\'t see as far tonight'],hunt:['Wolf hunt','Extra packs are out, with richer hides'],moon:['Blood moon','Enemies hit harder. 50% more XP and gold'],thief:['Treasure goblin','Catch him before he gets away with the loot'],wreck:['Broken caravan','Its chests are still full, and still guarded']};
 const EVBEAST={marsh:'Leech hunt',foundry:'Hound hunt'},EVTHIEF={marsh:'Grave robber',foundry:'Runaway stoker'};
@@ -2000,7 +2054,7 @@ function evTick(dt){const p=G.p;
       else if(dist(L,G.ex)<90&&dist(p,G.ex)<75){L.done=1;gainGold(Math.round(60*(MAP.gold||1)),L.x,L.y);const r=newRec()||'rune';if(gain(r,L.x,L.y))G.drops.push({x:L.x,y:L.y+24,k:'mat',m:r});say(L.x,L.y-40,'Safe at last! Take this, friend','#ffe9b8',2.4);puff(L.x,L.y,'#9ff0d8',18,200);sfx('rare')}}}
   if(G.ghost)for(const g of G.ghost){const d=dist(g,p);g.ph+=dt;if(d<420){const a=Math.atan2(p.y-g.y,p.x-g.x);g.x+=Math.cos(a)*38*dt;g.y+=Math.sin(a)*38*dt}else{g.x+=Math.cos(g.a)*20*dt;g.y+=Math.sin(g.a)*20*dt;if(Math.random()<dt*.3)g.a=rnd(TAU)}g.x=clamp(g.x,30,W-30);g.y=clamp(g.y,30,H-30);g.cd-=dt;if(d<28&&g.cd<=0&&mode=='play'){g.cd=2.5;slow(1.2);hurt(4,g.x,g.y);if(mode!='play')return;say(p.x,p.y-40,'Chilled','#cfe8ff',1)}}
   for(const f of G.foes){if(!f.turf||f.dead||f.m=='hunt')continue;let o=null,od=300;for(const g of G.foes)if(g.turf&&g.turf!=f.turf&&!g.dead){const q=dist(f,g);if(q<od){od=q;o=g}}if(!o)continue;const a=Math.atan2(o.y-f.y,o.x-f.x);f.a=f.want=a;if(od>34){f.x+=Math.cos(a)*70*dt;f.y+=Math.sin(a)*70*dt;push(f,T[f.k].r)}else{o.hp-=(f.k=='wolf'?9:8)*dt;if(Math.random()<dt*2)puff(o.x,o.y,'#b8372e',3,80);if(o.hp<=0){o.hp=0;o.dead=true;puff(o.x,o.y,'#7a1f1f',12)}}}
-  if(G.port&&!G.port2&&G.t<=60){G.port2=1;const o=G.ex;let a=null;for(let i=0;i<12&&!a;i++)a=anySpot(40,{x:o.x,y:o.y},700);if(a){puff(o.x,o.y,'#9ff0d8',30,260);G.ex={x:a[0],y:a[1],in:0};G.ban={s:'The portal collapses!',u:'Another one has opened. Check your map.',l:4.5,ev:1};snd('b0warn',0,.6);shake=calm?0:6}}
+  if(G.port&&!G.port2&&G.t<=60){G.port2=1;const o=G.ex;let a=null;for(let i=0;i<12&&!a;i++)a=spExit2(o)||anySpot(40,{x:o.x,y:o.y},700);if(a){puff(o.x,o.y,'#9ff0d8',30,260);G.ex={x:a[0],y:a[1],in:0};G.ban={s:'The portal collapses!',u:'Another one has opened. Check your map.',l:4.5,ev:1};snd('b0warn',0,.6);shake=calm?0:6}}
   if(evOn('curse')){if(p.hp>G.curHp)p.hp=G.curHp;G.curHp=p.hp}}
 function evDraw(on,t){if(!G||G.ar)return;const p=G.p;
   for(const h of G.chests)if(h.gold&&!h.done&&on(h.x,h.y,60)){c.globalAlpha=.25+.2*Math.sin(t*3);circ(h.x,h.y,30,'#ffd65a');c.globalAlpha=1;for(let i=0;i<3;i++){const a=t*1.5+i*2.1;circ(h.x+Math.cos(a)*24,h.y-10+Math.sin(a*1.3)*12,2.5,'#fff3b0')}}
@@ -2038,13 +2092,13 @@ const TUF={camp:1,wilds:1.1,hollow:1.2,barrow:1.35},SIGHT={hollow:1.08,barrow:1.
  if(MAPS.camp)MAPS.camp.ename={...MAPS.camp.ename,captain:'Goblin captain'};if(MAPS.wilds)MAPS.wilds.ename={...MAPS.wilds.ename,captain:'Goblin captain',dire:'Dire wolf'};
  if(MAPS.hollow)MAPS.hollow.ename={...MAPS.hollow.ename,dire:'Dire wolf'};if(MAPS.barrow)MAPS.barrow.ename={...MAPS.barrow.ename,grave:'Grave knight'}}
 const ZHP={wilds:1.15*1.1,camp:1.15,hollow:1.15*1.2,barrow:1.15*1.35,marsh:1.7,foundry:1.85},USUAL={wilds:{rogue:75,warrior:110,mage:88},camp:{rogue:75,warrior:110,mage:88},hollow:{rogue:75,warrior:110,mage:88},barrow:{rogue:75,warrior:110,mage:88},marsh:{rogue:105,warrior:190,mage:155},foundry:{rogue:175,warrior:360,mage:285}},sturdy=d=>clamp((d/USUAL[MAP.id][S.cls||'rogue'])**.75,1,2.300);
-function newRaid(){setMap(MAPS[S.map]?.need<=S.lvl?S.map:'camp');const L=layout(),e=L.ex,g=pick(GUNSPOTS),s=[];const NCH=Math.round(13*shDen());for(let i=0;i<500&&s.length<NCH;i++){const a=anySpot(26,START,200);if(a&&Math.hypot(a[0]-L.best[0],a[1]-L.best[1])>160&&!s.some(q=>Math.hypot(q[0]-a[0],q[1]-a[1])<240)&&!onRoad(a[0],a[1],40))s.push(a)}for(const q of shuf([...SPOTS,...L.spots]))if(s.length<NCH&&Math.hypot(q[0]-START.x,q[1]-START.y)>170&&!s.some(o=>Math.hypot(o[0]-q[0],o[1]-q[1])<120))s.push(q);
+function newRaid(){setMap(MAPS[S.map]?.need<=S.lvl?S.map:'camp');const spK=spSeed(),L=layout(),e=L.ex,g=pick(GUNSPOTS),s=[];const NCH=Math.round(13*shDen());spChests(L,s,NCH);for(let i=0;i<500&&s.length<NCH;i++){const a=anySpot(26,START,200);if(a&&Math.hypot(a[0]-L.best[0],a[1]-L.best[1])>160&&!s.some(q=>Math.hypot(q[0]-a[0],q[1]-a[1])<240)&&!onRoad(a[0],a[1],40))s.push(a)}for(const q of shuf([...SPOTS,...L.spots]))if(s.length<NCH&&Math.hypot(q[0]-START.x,q[1]-START.y)>170&&!s.some(o=>Math.hypot(o[0]-q[0],o[1]-q[1])<120))s.push(q);
   const st=stats(worn);
   /* What is in your backpack comes along, plus one free bandage if it fits. Up to 3 firebombs go on your belt */
   const B0=pack.map(e=>({...e}));let nf=0;while(nf<3&&(S.cls||'rogue')=='rogue'){const i=B0.findLastIndex(e=>e.k=='fire');if(i<0)break;nf++;if(--B0[i].n<1)B0.splice(i,1)}const free0=!stow(B0,slots(),'bandage',1),P0=[];for(let i=B0.length-1;i>=0;i--)if(isMat(B0[i].k)){const e=B0.splice(i,1)[0],o=P0.find(o=>o.k==e.k);o?o.n+=e.n:P0.push(e)}
   G={v:11,hpk:clamp((st.dps/USUAL[MAP.id][S.cls||'rogue'])**.6,1,1.4)*(ZHP[MAP.id]||1),map:MAP.id,s0:{...START},had:{},burns:[],base:GUN(),traps:[],cds:{snare:0,vanish:0,whirl:0,slam:0,bull:0,fball:0,nova:0,blink:0},hits:0,max:slots(),gold:0,xp:0,zones:[],rocks:[],id:1,worn:{...worn},st,healCd:0,free:free0,p:{...START,vx:0,vy:0,shield:st.shield,hp:Math.min(hpNow(),st.hp),a:-Math.PI/2,cd:0,hit:0,noise:0,still:0,bush:false,chg:0,sw:0,blade:false},gun:GUN(),shells:0,prep:0,tap:0,loud:0,full:0,t:T.raidTime,ex:{x:e[0],y:e[1],in:0},bombsLeft:S.cls&&S.cls!='rogue'?0:T.firebomb.start+nf+(st.e.bomb||0),foes:[],shots:[],bombs:[],drops:[{x:g[0],y:g[1],k:'gun'}],fx:[],txt:[],bag:B0,pouch:P0,area:'',wave:T.newPatrolEvery,kills:0,spotted:0,
     chests:[[...L.best,2],...s.map(([x,y])=>[x,y,0])].map(([x,y,tier])=>({x,y,tier,o:0,c:fill(tier,x,y),lk:tier==0&&Math.random()<.27}))};
-  for(const k of [...Object.values(worn),...pack.map(e=>e.k)])if(k)G.had[k]=1;const two=shuf(MAP.two).slice(0,5);
+  G.seed=spK;SR=Math.random;for(const k of [...Object.values(worn),...pack.map(e=>e.k)])if(k)G.had[k]=1;const two=shuf(MAP.two).slice(0,5);
   const LN=LINE[MAP.id]||{};L.routes.forEach((r,i)=>{if(i>3&&!two.includes(i)&&Math.random()>.85*shDen())return;if(LN.thin&&i%2&&!two.includes(i))return;const a=foe('goblin',r,Math.random()*r.length|0);G.foes.push(a);if(two.includes(i)){const b=foe('goblin',r,a.i);b.lead=a.id;b.x+=24;b.y+=18;push(b,T.goblin.r);G.foes.push(b)}});
   L.dens.forEach((d,i)=>{if(i>2&&Math.random()>shDen())return;if(LN.dens=='goblin'){const a=foe('goblin',[d]);a.br=false;G.foes.push(a)}else{G.foes.push(foe('wolf',[d]));if(LN.pack&&Math.random()<.7){const b=foe('wolf',[[d[0]+30,d[1]+24]]);push(b,T.wolf.r);G.foes.push(b)}}});{const o=foe('ogre',L.boss);o.hp=o.max=Math.round(MAP.bhp[S.cls||'rogue']*1.13*sturdy(st.dps)*(1+((TUF[MAP.id]||1)-1)*.6));if(BKIND[MAP.id]){o.bk=MAP.id;o.hp=o.max=Math.round(o.hp*BF[o.bk])}G.foes.push(o)}
   /* Each main area has a small chance of one elite */
@@ -2541,11 +2595,11 @@ function menuPanel(k){$('pfoot').innerHTML='';$('psub').textContent='';const des
   else if(k=='guide')guide();
   else if(k=='how'){$('ptt').textContent='How to play';$('pbody').innerHTML=`<ul class="howto">${$('how').innerHTML}</ul><p class="lead">Escape through the portal to keep what you found. Cook, craft and upgrade in town, then go again.</p><button type="button" class="tutb" data-tut="1">Show the combat tutorial</button>${matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches||navigator.standalone?'':'<p class="lead" style="margin-top:10px"><b>Play full screen:</b> open your browser menu (the Share button on iPhone) and choose Add to Home Screen.</p>'}`}
   else{$('ptt').textContent='Settings';const sld=(t,s,key,v)=>{const n=Math.round(v*100);return `<div class="set"><div><b>${t}</b><span>${s}</span></div><div class="sld"><input type="range" min="0" max="100" step="5" value="${n}" data-sld="${key}" aria-label="${t} volume" style="--p:${n}%"><output>${n?n+'%':'Off'}</output></div></div>`};const seg=(t,s,key,v,l)=>`<div class="set"><div><b>${t}</b><span>${s}</span></div><div class="seg" role="group" aria-label="${t}">${l.map(([x,y])=>`<button type="button" data-set="${key}" data-v="${x}" aria-pressed="${String(v)==x}">${y}</button>`).join('')}</div></div>`;
-    $('pbody').innerHTML=sld('Music','A theme for the menu, one for each map, and more','mus',musLv)+sld('Sound','Weapons, spells, enemies and good finds','snd',sndLv)+seg('Brightness','How dark raids look','bright',bright,[['0','Darker'],['1','Normal'],['2','Brighter']])+seg('Graphics','Battery saver runs cooler and longer on phones. Sharp looks best on a computer','gfx',gfx,[['0','Battery saver'],['1','Balanced'],['2','Sharp']])+seg('Weather effects','Rain, snow and ash in raids. Off saves battery on older phones','wx',artWxPref=='off'?'off':'on',[['on','On'],['off','Off']])+seg('Enemy range highlight','A soft red edge on enemies you can hit right now','rg',artRgPref,[['on','On'],['off','Off']])+seg('Player glow','A warm pool of light under your hero','pg',artPgPref,[['on','On'],['off','Off']])+seg('Screen shake','Shakes and brief freezes on big hits','shake',shakeOn?1:0,[['1','On'],['0','Off']])+(kb?seg('Auto attack','Keyboard play. On: you attack enemies in reach and fight back on your own. Off: press Space for every attack. Hold Space for a power attack either way','auto',autoAtk?1:0,[['1','On'],['0','Off']]):'')+seg('Ability buttons','When you hold your phone upright','hand',hand,[['left','Left'],['right','Right']])+seg('Global Hall of Fame','Show your characters on the board everyone sees. Off removes them from it','glob',hofOn?1:0,[['1','On'],['0','Off']])+`<div class="set"><div><b>Nickname</b><span>${hofNick?'Shown on the global board as '+esc(hofNick):'Not set yet. Other players see it under your characters'}</span></div><div class="seg"><button type="button" data-nickset="1">${hofNick?'Change':'Pick one'}</button></div></div>`}}
+    $('pbody').innerHTML=sld('Music','A theme for the menu, one for each map, and more','mus',musLv)+sld('Sound','Weapons, spells, enemies and good finds','snd',sndLv)+seg('Brightness','How dark raids look','bright',bright,[['0','Darker'],['1','Normal'],['2','Brighter']])+seg('Graphics','Battery saver runs cooler and longer on phones. Sharp looks best on a computer','gfx',gfx,[['0','Battery saver'],['1','Balanced'],['2','Sharp']])+seg('Weather effects','Rain, snow and ash in raids. Off saves battery on older phones','wx',artWxPref=='off'?'off':'on',[['on','On'],['off','Off']])+seg('Enemy range highlight','A soft red edge on enemies you can hit right now','rg',artRgPref,[['on','On'],['off','Off']])+seg('Player glow','A warm pool of light under your hero','pg',artPgPref,[['on','On'],['off','Off']])+seg('Camera','How much of the raid you can see. Far suits big screens','cam',artCam,[['close','Close'],['normal','Normal'],['far','Far']])+seg('Screen shake','Shakes and brief freezes on big hits','shake',shakeOn?1:0,[['1','On'],['0','Off']])+(kb?seg('Auto attack','Keyboard play. On: you attack enemies in reach and fight back on your own. Off: press Space for every attack. Hold Space for a power attack either way','auto',autoAtk?1:0,[['1','On'],['0','Off']]):'')+seg('Ability buttons','When you hold your phone upright','hand',hand,[['left','Left'],['right','Right']])+seg('Global Hall of Fame','Show your characters on the board everyone sees. Off removes them from it','glob',hofOn?1:0,[['1','On'],['0','Off']])+`<div class="set"><div><b>Nickname</b><span>${hofNick?'Shown on the global board as '+esc(hofNick):'Not set yet. Other players see it under your characters'}</span></div><div class="seg"><button type="button" data-nickset="1">${hofNick?'Change':'Pick one'}</button></div></div>`}}
 function menuAct(q){if(q.gtab){gTab=q.gtab;return}if(q.gtut){$('panel').hidden=true;openP='';return tutorial()}if(q.hall){hallBy=q.hall;return}if(q.hallg){hallG=q.hallg;return}if(q.hscope){hallScope=q.hscope;if(q.hscope=='all')setTimeout(()=>nickAsk(),300);return}if(q.nickset){nickAsk(true);return}if(q.tut){$('panel').hidden=true;openP='';return tutorial(()=>titleScreen())}if(q.load){$('panel').hidden=true;openP='';return loadSlot(+q.load)}
   if(q.del){if(armed=='d'+q.del){armed='';retire(F.slots[+q.del]);F.slots[+q.del]=null;F.rev++;store();if(cloud.ref)sync();if(F.cur==+q.del){const i=lastSlot();F.cur=Math.max(0,i);adopt(i<0?starter():F.slots[i])}}else armed='d'+q.del}
   if(q.rep){if(armed=='r'+q.rep){armed='';menuNew=+q.rep;$('panel').hidden=true;openP='';return classScreen()}armed='r'+q.rep}
-  if(q.set){const v=q.v;if(q.set=='hand')side(v);else{if(q.set=='mus'){musLv=+v;wake()}if(q.set=='snd')sndLv=+v;if(q.set=='bright')bright=+v;if(q.set=='shake')shakeOn=v=='1';if(q.set=='wx')artWxSet(v);if(q.set=='rg')artRgSet(v);if(q.set=='pg')artPgSet(v);if(q.set=='auto')autoAtk=v=='1';if(q.set=='glob'){hofOn=v=='1';if(hofOn)setTimeout(hofSend,100);else hofRemoveAll()}if(q.set=='gfx'){gfx=+v;size();hv=null}keep('raid-'+q.set,v);if(q.set=='snd'&&sndLv){wake();setTimeout(()=>sfx('rare'),120)}}}}
+  if(q.set){const v=q.v;if(q.set=='hand')side(v);else{if(q.set=='mus'){musLv=+v;wake()}if(q.set=='snd')sndLv=+v;if(q.set=='bright')bright=+v;if(q.set=='shake')shakeOn=v=='1';if(q.set=='cam')artCamSet(v);if(q.set=='wx')artWxSet(v);if(q.set=='rg')artRgSet(v);if(q.set=='pg')artPgSet(v);if(q.set=='auto')autoAtk=v=='1';if(q.set=='glob'){hofOn=v=='1';if(hofOn)setTimeout(hofSend,100);else hofRemoveAll()}if(q.set=='gfx'){gfx=+v;size();hv=null}keep('raid-'+q.set,v);if(q.set=='snd'&&sndLv){wake();setTimeout(()=>sfx('rare'),120)}}}}
 
 /* ---------- Title art: a dungeon gate breaking open ---------- */
 function titleBack(){const w=vw,h=vh,wideT=w>h,u=wideT?Math.min(h/430,w/760):Math.min(w/390,h/720),cx=wideT?w*.3:w/2,gy=wideT?h*.6:h*.40;const e=document.createElement('canvas');e.width=w*D;e.height=h*D;const real=c;c=e.getContext('2d');c.scale(D,D);c.lineJoin='round';
@@ -3115,7 +3169,7 @@ const MQREW={1:['600 XP','The Warcamp Standard: +10% gold from every raid'],2:['
 function mqReward(ch){const r=MQREW[ch];if(r)toast('Reward: '+r.slice(1).join(' · '))}
 const mqRewardText=ch=>MQREW[ch]||[];
 /* Founders' Key: one sealed vault (a guarded strongbox with a blue or better) somewhere on each raid map */
-function mqVault(){if(!mqGot('c2')||G.ar||typeof anySpot!='function')return;const a=anySpot(26,MAP.d.START,700);if(!a)return;const c=fill(1,a[0],a[1]);c.unshift(rareLoot());G.chests.push({x:a[0],y:a[1],tier:1,o:0,c,vault:1})}
+function mqVault(){if(!mqGot('c2')||G.ar||typeof anySpot!='function')return;const a=spChest1(START,700)||anySpot(26,START,700);if(!a)return;const c=fill(1,a[0],a[1]);c.unshift(rareLoot());G.chests.push({x:a[0],y:a[1],tier:1,o:0,c,vault:1})}
 /* Alpha's Fang: a spectral wolf that hunts the nearest enemy for 8 s */
 function wolfTick(dt){const w=G.wolfA;if(!w)return;w.t-=dt;if(w.t<=0){G.wolfA=null;return}let tg=null,best=420;for(const f of G.foes)if(!f.dead&&!f.tot){const d=Math.hypot(f.x-w.x,f.y-w.y);if(d<best){best=d;tg=f}}
   if(!tg){const d=Math.hypot(G.p.x-w.x,G.p.y-w.y);if(d>60){w.x+=(G.p.x-w.x)/d*200*dt;w.y+=(G.p.y-w.y)/d*200*dt}return}
@@ -4009,7 +4063,7 @@ function hide(x,y,r,t){const mine=G&&G.p.bush&&Math.hypot(x-G.p.x,y-G.p.y)<r;c.g
   else{oval(x,y+6,r*.8,r*.5,'#241f20',0,2);for(let i=-2;i<3;i++)box(x+i*11-2,y-8,4,28,1,'#57504c');for(let i=0;i<6;i++){const q=calm?.4:(t*.35+i*.167)%1;c.globalAlpha=(mine?.28:.62)*(1-q*.8);circ(x+Math.sin(i*2.6+t*.6)*r*.55,y+10-q*52,13+q*17,i%3?'#d9d2c8':'#f3ece0')}}c.globalAlpha=1}
 function willow(x,y,r){c.lineCap='round';for(const [w,q] of [[1,INK],[0,'#4a4234']]){c.strokeStyle=q;c.lineWidth=12+(w?5:0);c.beginPath();c.moveTo(x,y+r*.9);c.quadraticCurveTo(x-r*.25,y,x,y-r*.7);c.stroke()}for(const [a,b,q,f,l] of [[0,-1,1.050,'#22382c','#2f4d38'],[-.55,-.6,.62,'#29432f','#3d6044'],[.55,-.65,.62,'#29432f','#3d6044']]){circ(x+a*r,y+b*r,q*r,f,2.500);circ(x+a*r-3,y+b*r-5,q*r*.66,l)}c.strokeStyle='#4f7a4a';c.lineWidth=3;c.beginPath();for(let i=-3;i<4;i++){c.moveTo(x+i*r*.3,y-r*.6);c.lineTo(x+i*r*.34,y+r*(.25+.15*(i%2?1:0)))}c.stroke()}
 function heap(x,y,r,q,t){shape(q,x,y-r*.1,r*1.15,'#2f2826',2.500);shape(q,x-r*.1,y-r*.35,r*.82,'#4a3f3b',0,.6);shape(q,x-r*.12,y-r*.55,r*.5,'#6a5a52',0,1.2);c.strokeStyle='#ff8a3c';c.lineWidth=3;c.lineCap='round';c.globalAlpha=calm?.8:.65+.3*Math.sin(t*2+x);c.beginPath();c.moveTo(x-r*.5,y+r*.2);c.lineTo(x-r*.15,y-r*.05);c.lineTo(x+r*.1,y+r*.3);c.moveTo(x+r*.2,y-r*.3);c.lineTo(x+r*.55,y+r*.05);c.stroke();c.globalAlpha=1}
-function txt(s,x,y,px,col){c.font=`800 ${px}px Alegreya,Georgia,serif`;c.textAlign='center';c.lineWidth=4.5;c.lineJoin='round';c.strokeStyle='#120c0ae0';c.strokeText(s,x,y);c.fillStyle=col;c.fillText(s,x,y)}
+function txt(s,x,y,px,col){const q=c===artC0&&G&&mode!='home'&&mode!='menu'?1/artCamK():1;px*=q;c.font=`800 ${px}px Alegreya,Georgia,serif`;c.textAlign='center';c.lineWidth=4.5*q;c.lineJoin='round';c.strokeStyle='#120c0ae0';c.strokeText(s,x,y);c.fillStyle=col;c.fillText(s,x,y)}
 function ring(x,y,r,f,col,w=6){c.strokeStyle='#00000080';c.lineWidth=w;c.beginPath();c.arc(x,y,r,0,TAU);c.stroke();c.strokeStyle=col;c.beginPath();c.arc(x,y,r,-1.5708,-1.5708+TAU*clamp(f,0,1));c.stroke()}
 function icon(k,x,y,s){c.save();c.translate(x-12*s,y-12*s);c.scale(s,s);ICONS[k].forEach(([p,f],i)=>{if(!i){c.strokeStyle=INK;c.lineWidth=2.4;c.lineJoin='round';c.stroke(p)}c.fillStyle=f;c.fill(p)});c.restore()}
 function view(f){const K={...T[f.k],sees:T[f.k].sees*haze()},n=16,p=new Path2D;p.moveTo(f.x,f.y);for(let i=0;i<=n;i++){const a=f.a-K.cone+2*K.cone*i/n,q=Math.cos(a),w=Math.sin(a);let s=16;while(s<K.sees&&!solid(f.x+q*s,f.y+w*s,2))s+=12;s=Math.min(s,K.sees);p.lineTo(f.x+q*s,f.y+w*s)}p.closePath();return p}
@@ -4148,8 +4202,12 @@ const ARTFPS={idle:4,walk:9,run:11,sneak:7,spin:14,charge:12,block:6,tired:5,how
 const ARTLOOP={idle:1,walk:1,run:1,sneak:1,spin:1,charge:1,block:1,tired:1,howl:1,talk:1};
 /* gameplay radius each prop sheet was made for (scaled by the real radius); a sheet's JSON "ref" overrides it */
 const ARTREF={tent:50,tree:32,willow:32,slag_heap:32,pillar:24,'pillar-camp':30,'pillar-hollow':30,'pillar-barrow':28,campfire:22,bush:36,reeds:36,steam_vent:36};
+/* While the manifest or a sheet is still on its way (up to 8 s) nothing is drawn in its place (artW), and the new art
+   fades in over ~150 ms; the old vector art is only the fallback for a hard failure (404, decode error, 8 s timeout). */
+let artW=false;const ARTWAIT=8000;AM.boot=performance.now();
+const artPend=()=>!artOff&&AM.ok==0&&performance.now()-AM.boot<ARTWAIT;
 function artBoot(){fetch('art/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(m=>{if(!m||m.v!=1||!m.units){AM.ok=-1;return}
-  AM.man=m;AM.ok=1;ART=!artOff;AM.ru.clear();AM.rp.clear()}).catch(()=>{AM.ok=-1})}
+  AM.man=m;AM.ok=1;ART=!artOff;AM.ru.clear();AM.rp.clear();try{artMenuPre()}catch(e){}}).catch(()=>{AM.ok=-1})}
 artBoot();
 /* a sheet record (shared by every map), made the first time its name resolves */
 function artRec(k,n,m){const id=k+n;let r=AM.U.get(id);if(!r){r={k,n,m,ox:m.ox||0,oy:m.oy||0,im:null,st:0,fl:null,cb:null,ref:m.ref||ARTREF[n]||ARTREF[n.split('-')[0]]||0};AM.U.set(id,r)}return r}
@@ -4162,9 +4220,12 @@ function artImg(f){if(!AM.imgs)AM.imgs=new Map;let I=AM.imgs.get(f);if(I)return 
   const done=st=>{I.st=st;const L=I.cb;I.cb=[];for(const g of L)try{g()}catch{}};
   im.onload=()=>{const ok=v=>{I.im=v||im;if(v&&v!==im){im.onerror=im.onload=null;im.src=''}done(2)};window.createImageBitmap?createImageBitmap(im).then(ok,()=>ok()):im.decode?im.decode().then(()=>ok(),()=>ok()):ok()};
   im.onerror=()=>done(3);im.src='art/'+f;return I}
-function artLoad(r){if(r.st)return;r.st=1;const I=artImg(r.m.f),fin=()=>{r.st=I.st;r.im=I.im;if(r.cb){for(const f of r.cb)try{f()}catch{};r.cb=null}};if(I.st>1)fin();else I.cb.push(fin)}
+function artLoad(r){if(r.st)return;r.st=1;r.t1=performance.now();const I=artImg(r.m.f),fin=()=>{r.st=I.st;r.im=I.im;if(r.cb){for(const f of r.cb)try{f()}catch{};r.cb=null}};if(I.st>1)fin();else I.cb.push(fin)}
 /* the record if it is ready to draw; otherwise start loading it and return null (the caller draws Classic) */
-function artGet(k,n){if(!ART)return null;const r=artR(k,n);if(!r)return null;if(r.st==2)return r;if(!r.st)artLoad(r);return null}
+function artGet(k,n){artW=false;if(!ART){artW=artPend();if(!artW)artFB(k+':'+n);return null}const r=artR(k,n);if(!r)return null;if(r.st==2){if(r.wt){r.wt=0;r.f0=performance.now()}return r}
+  if(!r.st)artLoad(r);if(r.st==1&&performance.now()-r.t1<ARTWAIT){artW=true;r.wt=1}else artFB(k+':'+n);return null}
+/* how often the old art stood in for a sheet that exists (failure / timeout); tests read it */
+function artFB(id){const M=AM.fb||(AM.fb={});M[id]=(M[id]||0)+1}
 /* which column of animation `a` to show: prog 0..1 for one-shots, else the clock; walks the fallback chain */
 function artCol(r,a,prog,clock){const F=r.m.frames;let L=F[a],k=a;while(!L&&k){k=ARTFB[k];L=k?F[k]:null}if(!L){L=F.idle;k='idle'}const n=L.length;
   if(prog>=0&&!ARTLOOP[a])return L[Math.min(n-1,prog*n|0)];return L[((clock*(ARTFPS[a]||ARTFPS[k]||10)|0)%n+n)%n]}
@@ -4173,8 +4234,9 @@ const artRow=(r,a)=>r.m.rows>1?((Math.round(a/.7853981633974483)%8)+8)%8%r.m.row
 function artWhite(r,row,col){const n=r.m.cell,key=row*256+col;if(!r.fl)r.fl=new Map;let v=r.fl.get(key);if(v)return v;if(r.fl.size>48)r.fl.clear();
   v=document.createElement('canvas');v.width=v.height=n;const x=v.getContext('2d');x.drawImage(r.im,r.ox+col*n,r.oy+row*n,n,n,0,0,n,n);x.globalCompositeOperation='source-atop';x.fillStyle='#fff';x.fillRect(0,0,n,n);r.fl.set(key,v);return v}
 /* draw cell (row,col) of r with its anchor at x,y; sc scales the cell (1 = its "world" size), sy stretches y */
-function artPut(r,row,col,x,y,sc=1,flash=0,sy=sc){const n=r.m.cell,w=r.m.world*sc,h=r.m.world*sy,X=x-r.m.anchor[0]*w,Y=y-r.m.anchor[1]*h;
-  c.drawImage(r.im,r.ox+col*n,r.oy+row*n,n,n,X,Y,w,h);if(flash){const g=c.globalAlpha;c.globalAlpha=g*flash;c.drawImage(artWhite(r,row,col),X,Y,w,h);c.globalAlpha=g}}
+function artPut(r,row,col,x,y,sc=1,flash=0,sy=sc){const n=r.m.cell,w=r.m.world*sc,h=r.m.world*sy,X=x-r.m.anchor[0]*w,Y=y-r.m.anchor[1]*h;let g0=-1;
+  if(r.f0){const q=(performance.now()-r.f0)/150;if(q>=1)r.f0=0;else{g0=c.globalAlpha;c.globalAlpha=g0*Math.max(0,q)}}
+  c.drawImage(r.im,r.ox+col*n,r.oy+row*n,n,n,X,Y,w,h);if(flash){const g=c.globalAlpha;c.globalAlpha=g*flash;c.drawImage(artWhite(r,row,col),X,Y,w,h);c.globalAlpha=g}if(g0>=0)c.globalAlpha=g0}
 /* ---------- animation state, kept on the unit (heroes drawn from throwaway objects share ARTHS) ---------- */
 const ARTHS={};
 function artMove(s,x,y){const dt=artT-(s.t??artT);if(!(dt>=0&&dt<.3)){s.x=x;s.y=y;s.t=artT;s.v=0;return 0}if(dt>0){const m=Math.hypot(x-s.x,y-s.y);s.v=(s.v||0)*.55+Math.min(m/dt,900)*.45}s.x=x;s.y=y;s.t=artT;return s.v||0}
@@ -4203,7 +4265,7 @@ function artHeroAnim(p,s,cls,gun){const v=artMove(s,p.x,p.y);let a='idle',pr=-1;
   else if(p.hd>0||p.bk>0)a='block';else if(p.hit>0&&v<40){a='hit';pr=1-p.hit/.18}
   else if(v>125)a='run';else if(v>14)a=cls=='rogue'&&v<100?'sneak':'walk';
   if(lp>=0)s.sl=artT;s.a=a;s.pr=pr;return a}
-function artHero(p,t,w,gun,still){if(!ART)return false;const sc0=c===artC0?1:.8;const cls=S?.cls||'rogue',B=artGet('u',cls);if(!B)return false;
+function artHero(p,t,w,gun,still){if(!ART){if(artPend())return true;artFB('hero');return false}const sc0=c===artC0?1:.8;const cls=S?.cls||'rogue',B=artGet('u',cls);if(!B)return artW;
   const s=G&&p===G.p?p._as||(p._as={}):ARTHS;w=plain(w||{});const M=w.charm;
   if(M){const k=c.createRadialGradient(p.x,p.y,4,p.x,p.y,34),q={ember:'255,140,50',stone1:'110,215,240',tusk:'255,214,140'}[M]||'255,214,140';k.addColorStop(0,`rgba(${q},.5)`);k.addColorStop(1,`rgba(${q},0)`);circ(p.x,p.y,34,k)}
   if(p.frz>0)circ(p.x,p.y,27,'#ff5a3c40');if(p.srg>0)circ(p.x,p.y,24,'#b5a3f050');if(!still)oval(p.x+4,p.y+7,19,16,'#00000055');
@@ -4211,7 +4273,14 @@ function artHero(p,t,w,gun,still){if(!ART)return false;const sc0=c===artC0?1:.8;
   artPut(B,row,col,p.x,p.y,sc0,fl);const melee=gun=='blade'&&(a=='attack'||a=='attack2'),o=artGear(cls,w,gun,melee);
   for(const r of o)if(r){const rr=artRow(r,(p.a||0)+(p.spin>0?artT*24:0));artPut(r,rr,artCol(r,a,s.pr,artT),p.x,p.y,sc0,fl)}
   c.imageSmoothingEnabled=sm;return true}
+/* As soon as the manifest is in: the sheets the menu screens and the town use, small first, in the background */
+function artMenuPre(){if(!ART)return;for(const k of ['rogue','warrior','mage'])artGet('u',k);
+  const L=[['warrior',{}],['rogue',{}],['mage',{}]];try{for(const o of F?.slots||[])if(o?.cls)L.unshift([o.cls,o.worn||{}])}catch(e){}
+  setTimeout(()=>{for(const [k,w] of L)try{const v=plain(w);artGear(k,v,'',false);artGear(k,v,'blade',true);if(w.weapon=='blunderbuss'||w.melee=='blunderbuss')artGear(k,v,'blunderbuss',false)}catch(e){}
+    setTimeout(()=>{artGet('p','town_lamp');artGet('u','merchant');artGet('u','blacksmith');artGet('u','aldric');
+      setTimeout(()=>{for(const [n,g] of Object.entries(AM.man?.ground||{}))if(/^town_/.test(n)&&g.img)artImg(g.img)},300)},150)},50)}
 /* ---------- enemies ---------- */
+function artFoeWait(f){const g=c.globalAlpha,k=f.k=='ogre'?2.2:f.el?1.35:1;c.globalAlpha=g*.45;oval(0,6*k,17*k,11*k,'#000000');c.globalAlpha=g}
 const ARTZ={marsh:{goblin:['hexer','drowned'],wolf:'mud_crawler',captain:'ferryman',dire:'broodmother',grave:'elder_hexer',boss:'mother_murk'},
   foundry:{goblin:['rifleman','hammer_brute'],wolf:'slag_hound',captain:'foreman',dire:'furnace_hound',grave:'ash_priest',boss:'old_boiler'},
   wilds:{goblin:['goblin_spear','goblin_blade'],wolf:'wolf',captain:'goblin_captain',dire:'dire_wolf',grave:'goblin_shaman',boss:'mogrul'}};
@@ -4232,7 +4301,7 @@ function artFoeAnim(f,s){const v=artMove(s,f.x,f.y),K=T[f.k]||T.goblin;let a='id
   else{s.hw=0;if(f.rush)a='charge';else if(f.tired>0||f.stun>0)a='tired';else if(f.hit>0&&v<30){a='hit';pr=1-f.hit/.14}else if(v>(K.walk||40)*1.6)a='run';else if(v>8)a='walk'}
   s.a=a;s.pr=pr;return a}
 /* called in body() with the foe's knock-back translate already set: draws the body, returns false for Classic */
-function artFoe(f,t,h){if(!ART)return false;const n=artFoeName(f);let r=artGet('u',n),sc=1;if(!r){const b=artFoeBase(f);if(b&&(r=artGet('u',b)))sc=1.35;else return false}
+function artFoe(f,t,h){if(!ART){if(artPend()){artFoeWait(f);return true}return false}const n=artFoeName(f);let r=artGet('u',n),sc=1;const w0=artW;if(!r){if(w0){artFoeWait(f);return true}const b=artFoeBase(f);if(b&&(r=artGet('u',b)))sc=1.35;else{if(artW){artFoeWait(f);return true}return false}}
   const s=f._as||(f._as={}),a=artFoeAnim(f,s),sm=c.imageSmoothingEnabled;c.imageSmoothingEnabled=true;f._an=r.k+r.n;f._sc=sc;f._art=artT;
   if(f.tot){if(f.ban){c.globalAlpha=.07+.03*Math.sin(t*4);circ(0,0,300,'#c0392b');c.globalAlpha=.5;c.strokeStyle='#ff7a5c';c.lineWidth=3;c.setLineDash([14,10]);c.beginPath();c.arc(0,0,300,0,TAU);c.stroke();c.setLineDash([]);c.globalAlpha=1}
     {const col=artCol(r,'idle',-1,calm?0:artT+(f.id||0)*.37);artRGs(f,r,0,col,0,f.ban?18:16,1);artPut(r,0,col,0,f.ban?18:16,1,h?.85:0);artRGs(f,r,0,col,0,f.ban?18:16,1,1)}}
@@ -4250,37 +4319,37 @@ function artQ(r,a,k){const F=r.m.frames[a]?.length?r.m.frames[a]:r.m.frames.idle
 /* see-through when the hero or a foe stands behind a tall prop */
 function artBehind(x,y,r,up){if(!G)return false;const P=G.p;if(Math.abs(P.x-x)<r&&P.y<y-r*.3&&P.y>y-up)return true;for(const f of G.foes)if(!f.dead&&Math.abs(f.x-x)<r&&f.y<y-r*.3&&f.y>y-up)return true;return false}
 /* one prop: name, map position, radius (scaled by the sheet's ref radius when it has one), animation, step */
-function artProp(n,x,y,rad=0,a='idle',k=0,fade=0){const r=artGet('p',n);if(!r)return false;const sc=r.ref&&rad?rad/r.ref:1,g=c.globalAlpha;if(fade)c.globalAlpha=g*fade;
+function artProp(n,x,y,rad=0,a='idle',k=0,fade=0){const r=artGet('p',n);if(!r)return artW;const sc=r.ref&&rad?rad/r.ref:1,g=c.globalAlpha;if(fade)c.globalAlpha=g*fade;
   artPut(r,0,artQ(r,a,k),x,y,sc);c.globalAlpha=g;return true}
 function artSm(){const s=c.imageSmoothingEnabled;c.imageSmoothingEnabled=true;return s}
 /* stone walls: one block per ~34 units, stretched to fit the run */
-function artStone(on){const r=artGet('p','wall_stone');if(!r)return false;const Hf=r.m.frames.h||r.m.frames.idle,Vf=r.m.frames.v||Hf,s=artSm();
+function artStone(on){const r=artGet('p','wall_stone');if(!r)return artW;const Hf=r.m.frames.h||r.m.frames.idle,Vf=r.m.frames.v||Hf,s=artSm();
   for(const q of STONE){const [a,b,w,h]=q,v=h>w,n=Math.max(1,Math.round((v?h:w)/34));
     for(let i=0;i<n;i++){const x=v?a+w/2:a+(i+.5)*w/n,y=v?b+(i+.5)*h/n:b+h/2;if(!on(x,y,50))continue;const z=artH(x,y);
       if(v)artPut(r,0,Vf[z%Vf.length],x,y,w/28,0,h/n/34);else artPut(r,0,Hf[z%Hf.length],x,y,w/n/34,0,h/28)}}
   c.imageSmoothingEnabled=s;return true}
 /* wooden palisades: one stake per 20 units, a skull now and then */
-function artWood(on){const r=artGet('p','palisade');if(!r)return false;const I=r.m.frames.idle,K=r.m.frames.skull?.[0],s=artSm();
+function artWood(on){const r=artGet('p','palisade');if(!r)return artW;const I=r.m.frames.idle,K=r.m.frames.skull?.[0],s=artSm();
   for(const q of WOOD){const [a,b,w,h]=q,v=h>w,n=Math.round((v?h:w)/20);
     for(let i=0;i<n;i++){const x=v?a+12:a+(i+.5)*w/n,y=v?b+(i+.5)*h/n:b+12;if(!on(x,y,46))continue;const z=artH(x,y);artPut(r,0,K!=null&&z%29==7?K:I[z%I.length],x,y)}}
   c.imageSmoothingEnabled=s;return true}
-function artTomb(a,b,w,h,t){const n=MAP.id=='foundry'?'furnace':'grave',r=artGet('p',n);if(!r)return false;const s=artSm(),z=artH(a,b);
+function artTomb(a,b,w,h,t){const n=MAP.id=='foundry'?'furnace':'grave',r=artGet('p',n);if(!r)return artW;const s=artSm(),z=artH(a,b);
   artPut(r,0,n=='furnace'?artQ(r,'idle',calm?0:Math.floor(t*6+z)):artQ(r,z%11==3&&r.m.frames.broken?'broken':'idle',z),a+w/2,b+h/2);c.imageSmoothingEnabled=s;return true}
-function artCrate(x,y){const r=artGet('p','crate');if(!r)return false;const s=artSm();artPut(r,0,artQ(r,artH(x,y)%3==1?'alt':'idle',0),x+25,y+25);c.imageSmoothingEnabled=s;return true}
-function artPillar(x,y,rad){const r=artGet('p','pillar');if(!r)return false;if(artPre(x,y))return true;const s=artSm(),k=c.globalAlpha;if(artBehind(x,y,rad,rad*3.4))c.globalAlpha=k*.5;
+function artCrate(x,y){const r=artGet('p','crate');if(!r)return artW;const s=artSm();artPut(r,0,artQ(r,artH(x,y)%3==1?'alt':'idle',0),x+25,y+25);c.imageSmoothingEnabled=s;return true}
+function artPillar(x,y,rad){const r=artGet('p','pillar');if(!r)return artW;if(artPre(x,y))return true;const s=artSm(),k=c.globalAlpha;if(artBehind(x,y,rad,rad*3.4))c.globalAlpha=k*.5;
   artPut(r,0,artQ(r,artH(x,y)%2?'alt':'idle',0),x,y,r.ref?rad/r.ref:1);c.globalAlpha=k;c.imageSmoothingEnabled=s;return true}
-function artTent(x,y,rad){const r=artGet('p','tent');if(!r)return false;if(artPre(x,y))return true;const s=artSm(),k=c.globalAlpha;if(artBehind(x,y,rad*.8,rad*2.6))c.globalAlpha=k*.5;
+function artTent(x,y,rad){const r=artGet('p','tent');if(!r)return artW;if(artPre(x,y))return true;const s=artSm(),k=c.globalAlpha;if(artBehind(x,y,rad*.8,rad*2.6))c.globalAlpha=k*.5;
   artPut(r,0,artQ(r,artH(x,y)%2?'alt':'idle',0),x,y,rad/(r.ref||50));c.globalAlpha=k;c.imageSmoothingEnabled=s;return true}
-function artFire(t){const r=artGet('p','campfire');if(!r)return false;const s=artSm();artPut(r,0,artQ(r,'idle',calm?0:Math.floor(t*9)),FIRE[0],FIRE[1],FIRE[2]/(r.ref||22));c.imageSmoothingEnabled=s;return true}
-function artBush(x,y,rad,t){const id=MAP.id,n=id=='marsh'?'reeds':id=='foundry'?'steam_vent':'bush',r=artGet('p',n);if(!r)return false;
+function artFire(t){const r=artGet('p','campfire');if(!r)return artW;const s=artSm();artPut(r,0,artQ(r,'idle',calm?0:Math.floor(t*9)),FIRE[0],FIRE[1],FIRE[2]/(r.ref||22));c.imageSmoothingEnabled=s;return true}
+function artBush(x,y,rad,t){const id=MAP.id,n=id=='marsh'?'reeds':id=='foundry'?'steam_vent':'bush',r=artGet('p',n);if(!r)return artW;
   const mine=G&&G.p.bush&&Math.hypot(x-G.p.x,y-G.p.y)<rad,s=artSm(),k=c.globalAlpha;c.globalAlpha=k*(mine?.5:1);
   artPut(r,0,n=='bush'?artQ(r,artH(x,y)%2?'alt':'idle',0):artQ(r,'idle',calm?0:Math.floor(t*5+artH(x,y))),x,y,rad/(r.ref||36));
   if(n=='steam_vent')for(let i=0;i<6;i++){const q=calm?.4:(t*.35+i*.167)%1;c.globalAlpha=k*(mine?.28:.5)*(1-q*.8);circ(x+Math.sin(i*2.6+t*.6)*rad*.55,y+10-q*52,13+q*17,i%3?'#d9d2c8':'#f3ece0')}
   c.globalAlpha=k;c.imageSmoothingEnabled=s;return true}
-function artTree(q,t){const id=MAP.id,n=id=='foundry'?'slag_heap':MAP.c?'willow':'tree',r=artGet('p',n);if(!r)return false;const s=artSm();
+function artTree(q,t){const id=MAP.id,n=id=='foundry'?'slag_heap':MAP.c?'willow':'tree',r=artGet('p',n);if(!r)return artW;const s=artSm();
   artPut(r,0,artQ(r,q.dead&&r.m.frames.dead?'dead':n=='slag_heap'?'idle':q.q<3?'idle':'alt',n=='slag_heap'&&!calm?Math.floor(t*4+q.q*3):0),q.x,q.y,q.r/(r.ref||32));c.imageSmoothingEnabled=s;return true}
-function artTorches(on,t){const r=artGet('p','torch');if(!r)return false;const s=artSm();TORCH.forEach(([x,y],i)=>{if(on(x,y,40))artPut(r,0,artQ(r,'idle',calm?0:Math.floor(t*8+i*1.7)),x,y)});c.imageSmoothingEnabled=s;return true}
-function artChest(h){const r=artGet('p','chest');if(!r)return false;const s=artSm(),F=r.m.frames;artPut(r,0,artQ(r,h.done&&F.open?'open':h.tier==2&&F.t2?'t2':h.tier==1&&F.t1?'t1':'idle',0),h.x,h.y);
+function artTorches(on,t){const r=artGet('p','torch');if(!r)return artW;const s=artSm();TORCH.forEach(([x,y],i)=>{if(on(x,y,40))artPut(r,0,artQ(r,'idle',calm?0:Math.floor(t*8+i*1.7)),x,y)});c.imageSmoothingEnabled=s;return true}
+function artChest(h){const r=artGet('p','chest');if(!r)return artW;const s=artSm(),F=r.m.frames;artPut(r,0,artQ(r,h.done&&F.open?'open':h.tier==2&&F.t2?'t2':h.tier==1&&F.t1?'t1':'idle',0),h.x,h.y);
   if(!h.done&&h.o>0)ring(h.x,h.y,30,h.o/T.chestHold,'#f0b95a');c.imageSmoothingEnabled=s;return true}
 /* ---------- cheap depth order for tall props: a tree / tent / pillar with someone just in front of it (and nobody
    behind it) is drawn before the units, so they stand in front of it; otherwise after them, see-through as before ---------- */
@@ -4292,26 +4361,28 @@ function artTallPre(on,t,foes){ARTPRE.clear();if(!ART||!G)return;const P=G.p,U=f
   if(artGet('p','pillar'))for(const [x,y,r] of PILLARS)if(on(x,y,110)&&test(x,y,r,r*3.4)){artPillar(x,y,r);ARTPRE.add(artK(x,y))}
   const tn=MAP.id=='foundry'?'slag_heap':MAP.c?'willow':'tree';if(artGet('p',tn))for(const q of LOOK)if(on(q.x,q.y,110)&&test(q.x,q.y,q.r,q.r*2.2)){oval(q.x+9,q.y+q.r*.8,q.r*1.05,q.r*.42,'#00000060');artTree(q,t);ARTPRE.add(artK(q.x,q.y))}}
 /* arena / depths rim */
-function artRimBlocks(on){const r=artGet('p','arena_block');if(!r)return false;const [x,y]=AC,s=artSm();
+function artRimBlocks(on){const r=artGet('p','arena_block');if(!r)return artW;const [x,y]=AC,s=artSm();
   for(let i=0;i<66;i++){const a=i*TAU/66,X=x+Math.cos(a)*478,Y=y+Math.sin(a)*478;if(!on(X,Y,50))continue;c.save();c.translate(X,Y);c.rotate(a);artPut(r,0,artQ(r,'idle',i),0,0);c.restore()}c.imageSmoothingEnabled=s;return true}
-function artRimGates(on){const r=artGet('p','arena_gate');if(!r)return false;const [x,y]=AC,s=artSm();
+function artRimGates(on){const r=artGet('p','arena_gate');if(!r)return artW;const [x,y]=AC,s=artSm();
   for(const [X,Y] of ring0(4,462,.785))if(on(X,Y,90)){c.save();c.translate(X,Y);c.rotate(Math.atan2(Y-y,X-x));artPut(r,0,artQ(r,'idle',0),0,0);
     if(G?.ar&&!(G.rest>0)&&G.q.length){c.globalAlpha=.35+(calm?0:.15*Math.sin(artT*8));box(-14,-50,40,100,8,'#8f6cff');c.globalAlpha=1}c.restore()}c.imageSmoothingEnabled=s;return true}
-function artRimFlags(on,t){const r=artGet('p','arena_banner');if(!r)return false;const [x,y]=AC,s=artSm();
+function artRimFlags(on,t){const r=artGet('p','arena_banner');if(!r)return artW;const [x,y]=AC,s=artSm();
   for(let i=0;i<8;i++){const a=i*.7854+.39,X=x+Math.cos(a)*500,Y=y+Math.sin(a)*500;if(on(X,Y,60))artPut(r,0,artQ(r,'idle',calm?0:Math.floor(t*6+i)),X,Y)}c.imageSmoothingEnabled=s;return true}
 /* ---------- town and rooms ---------- */
 const ARTTOWN={keep:'town_keep',infirm:'town_infirmary',smithy:'town_smithy',house:'town_house',shop:'town_shop',quest:'town_quest',
   cook:'room_cook',work:'room_work',ench:'room_ench',stash:'room_stash',train:'room_train',heal:'room_heal',bed:'room_bed',smith:'room_forge'};
 for(const k in ARTTOWN){const f0=DRAWN[k];if(f0)DRAWN[k]=function(x,y,t,lv){if(c===artC0&&artTown(k,x,y,t,lv))return;return f0.apply(this,arguments)}}
-function artTown(k,x,y,t,lv){const r=artGet('p',ARTTOWN[k]);if(!r)return false;const s=artSm(),F=r.m.frames;
+function artTown(k,x,y,t,lv){const r=artGet('p',ARTTOWN[k]);if(!r)return artW;const s=artSm(),F=r.m.frames;
   const L=k=='house'?houseLv():k=='smithy'?forgeLv():k=='infirm'?S.st.heal||1:lv||1,a=k=='keep'?(typeof keepOpen=='function'&&S&&keepOpen()&&F.open?'open':'idle'):F['lv'+L]?'lv'+L:'idle';
   artPut(r,0,artQ(r,a,calm?0:Math.floor(t*6)),x,y);
   if(k=='shop'){const m=artGet('u','merchant');if(m)artPut(m,0,artCol(m,'idle',-1,calm?0:t),x,y-14)}
   if(k=='smith'){const m=artGet('u','blacksmith');if(m)artPut(m,0,artCol(m,'idle',-1,calm?0:t),x-18,y-4)}
   c.imageSmoothingEnabled=s;return true}
-function artLamp(x,y,t){const r=artGet('p','town_lamp');if(!r)return false;artPut(r,0,artQ(r,'idle',calm?0:Math.floor(t*6+x)),x,y);return true}
+function artLamp(x,y,t){const r=artGet('p','town_lamp');if(!r)return artW;artPut(r,0,artQ(r,'idle',calm?0:Math.floor(t*6+x)),x,y);return true}
 /* Warden Aldric's portrait in the Keep window: the top of his idle frame, drawn into the 180x220 canvas */
-function artAldric(cv){if(!ART)return false;const r=artR('u','aldric');if(!r)return false;if(r.st!=2){AM.ald=cv;if(r.st<2){if(!r.st)artLoad(r);if(!r.cb?.length)(r.cb||(r.cb=[])).push(()=>{const v=AM.ald;if(v?.isConnected&&ART)aldricDraw(v)})}return false}
+function artAldric(cv){const dark=()=>{const x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.fillStyle='#140e0b';x.fillRect(0,0,cv.width,cv.height);return true};
+  if(!ART){if(artPend()){AM.ald=cv;(AM.aldW||(AM.aldW=setInterval(()=>{if(AM.ok!=0){clearInterval(AM.aldW);AM.aldW=0;const v=AM.ald;if(v?.isConnected)aldricDraw(v)}},100)));return dark()}return false}
+  const r=artR('u','aldric');if(!r)return false;if(r.st!=2){AM.ald=cv;if(r.st<2){if(!r.st)artLoad(r);if(!r.cb?.length)(r.cb||(r.cb=[])).push(()=>{const v=AM.ald;if(v?.isConnected&&ART)aldricDraw(v)});if(performance.now()-r.t1<ARTWAIT){if(!r.tw)r.tw=setTimeout(()=>{const v=AM.ald;if(v?.isConnected&&r.st==1)aldricDraw(v)},ARTWAIT+50);return dark()}}return false}
   const x=cv.getContext('2d'),W=cv.width,H=cv.height,n=r.m.cell,col=artQ(r,'idle',0);x.clearRect(0,0,W,H);const g=x.createRadialGradient(W/2,H*.4,10,W/2,H*.5,W*.8);g.addColorStop(0,'#4a3626');g.addColorStop(1,'#140e0b');x.fillStyle=g;x.fillRect(0,0,W,H);
   const sw=n*.7,sh=sw*H/W;x.imageSmoothingEnabled=true;x.drawImage(r.im,r.ox+col*n+(n-sw)/2,r.oy,sw,Math.min(n,sh),0,0,W,Math.min(n,sh)*W/sw);return true}
 /* ---------- ground: per-map tiles streamed round the camera (art/ground/<map>/<cx>_<cy>.webp) ---------- */
@@ -4327,11 +4398,12 @@ function artGTile(g,i,j){const key=artGK(g,i,j);let e=AM.gt.get(key);if(e){e.u=A
 function artGFree(keep){if(!AM.imgs)return;for(const [f,I] of AM.imgs)if(f.startsWith('ground/')&&!/^ground\/(town|room)_/.test(f)&&f!==keep){if(I.im?.close)I.im.close();AM.imgs.delete(f);for(const [k,e] of AM.gt)if(e.pk===f)AM.gt.delete(k)}}
 /* 1: the art ground covers the view; 0: not this map / still loading (Classic draws, then artGroundPart paints what is ready) */
 function artGround(cx,cy,hw,hh){artV[0]=cx-hw;artV[1]=cy-hh;artV[2]=hw*2;artV[3]=hh*2;artV[4]=cx;artV[5]=cy;AM.tick++;artGL=false;AM.gpart=0;
-  if(!ART)return 0;const g=AM.man.ground?.[MAP.id];if(!g)return 0;const S0=g.tile,i0=Math.max(0,Math.floor((cx-hw)/S0)),i1=Math.min(g.cols-1,Math.floor((cx+hw)/S0)),j0=Math.max(0,Math.floor((cy-hh)/S0)),j1=Math.min(g.rows-1,Math.floor((cy+hh)/S0));
+  if(!ART){if(artPend()){c.fillStyle='#14110e';c.fillRect(cx-hw-60,cy-hh-60,hw*2+120,hh*2+120);artGL=true;return 1}return 0}const g=AM.man.ground?.[MAP.id];if(!g)return 0;const S0=g.tile,i0=Math.max(0,Math.floor((cx-hw)/S0)),i1=Math.min(g.cols-1,Math.floor((cx+hw)/S0)),j0=Math.max(0,Math.floor((cy-hh)/S0)),j1=Math.min(g.rows-1,Math.floor((cy+hh)/S0));
   let all=1;for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){if(!g.have.includes(j*g.cols+i)){all=0;continue}const e=artGTile(g,i,j);if(e.st!=2)all=0}
   /* warm up the ring of tiles just outside the view */
   if(AM.tick%15==0)for(let j=Math.max(0,j0-1);j<=Math.min(g.rows-1,j1+1);j++)for(let i=Math.max(0,i0-1);i<=Math.min(g.cols-1,i1+1);i++)if(g.have.includes(j*g.cols+i))artGTile(g,i,j);
-  AM.g=g;AM.gr=[i0,i1,j0,j1];if(!all){AM.gpart=1;return 0}artGPaint();artGL=true;return 1}
+  AM.g=g;AM.gr=[i0,i1,j0,j1];if(!all){const k='rg'+(g.img||g.dir)+(G?.t0??'');AM[k]??=performance.now();
+    if(performance.now()-AM[k]<ARTWAIT){c.fillStyle=g.base||'#14110e';c.fillRect(cx-hw-60,cy-hh-60,hw*2+120,hh*2+120);artGPaint(1);artGL=true;return 1}AM.gpart=1;return 0}artGPaint();artGL=true;return 1}
 /* The visible tiles are composed once into a buffer at the screen's scale (view + a margin). Most frames are then one
    unscaled, pixel-aligned blit; the buffer is rebuilt when the camera leaves the margin or the zoom changes. */
 const GB={cv:null,cv2:null,x:0,y:0,w:0,h:0,k:0,id:'',ok:0};
@@ -4459,7 +4531,7 @@ function artWx1(cx,cy){if(!artWxOn()||AM.off?.wx){WX.t=artT;return}const k=G.wxk
 function artFxGlow(x,y,r,q,a){if(!ART)return;const g0=c.globalAlpha,op=c.globalCompositeOperation;c.globalCompositeOperation='lighter';c.globalAlpha=g0*a;const g=artGlow(q);c.drawImage(g,x-r,y-r,r*2,r*2);c.globalCompositeOperation=op;c.globalAlpha=g0}
 const artHex=h=>{if(typeof h!='string'||h[0]!='#'||h.length<7)return'255,227,154';const v=parseInt(h.slice(1,7),16);return((v>>16)&255)+','+((v>>8)&255)+','+(v&255)};
 /* the class picker shows the new body standing (row 2 faces the camera), when its sheet is in */
-function artFront(cls,t){if(!ART)return false;const r=artGet('u',cls);if(!r)return false;const sm=c.imageSmoothingEnabled;c.imageSmoothingEnabled=true;
+function artFront(cls,t){if(!ART){if(artPend())return true;artFB('front');return false}const r=artGet('u',cls);if(!r)return artW;const sm=c.imageSmoothingEnabled;c.imageSmoothingEnabled=true;
   artPut(r,2,artCol(r,'idle',-1,calm?0:t),0,-62,2.3);c.imageSmoothingEnabled=sm;return true}
 /* ---------- in reach: a thin red outline round enemies the hero can hit right now (New and Classic) ----------
    Reach is the game's own targeting: melee T.reach+st.reach to the foe's edge (rogue, warrior), and the equipped
@@ -4472,6 +4544,12 @@ function artFront(cls,t){if(!ART)return false;const r=artGet('u',cls);if(!r)retu
 let artGP=0,artRGn=0,artRGt=0;
 /* Settings: Enemy range highlight / Player glow (both default on; anything but 'off' in storage counts as on) */
 let artRgPref='on',artPgPref='on';try{artRgPref=localStorage.getItem('raid-rg')=='off'?'off':'on';artPgPref=localStorage.getItem('raid-pg')=='off'?'off':'on'}catch{}
+/* Camera (Settings): Close = the original view; Normal (default) ~15% wider; Far ~30% wider. The stand/walk zoom easing
+   scales with it. Only the picture changes: no gameplay rule reads the view. On small phones Normal/Far are clamped so
+   heroes and enemies keep at least 0.70 of the design scale. Labels and damage numbers keep their Close size. */
+const ARTCAMK={close:1,normal:1/1.15,far:1/1.3};let artCam='normal';try{const v=localStorage.getItem('raid-cam');if(ARTCAMK[v])artCam=v}catch{}
+const artCamK=()=>artCam=='close'?1:Math.max(ARTCAMK[artCam],Math.min(1,.7/ZB));
+function artCamSet(v){artCam=ARTCAMK[v]?v:'normal';keep('raid-cam',artCam);for(const r of AM.U.values())r.rd=null;if(openP=='set'&&!$('panel').hidden)openPanel('set')}
 function artRgSet(v){artRgPref=v=='off'?'off':'on';keep('raid-rg',artRgPref);if(openP=='set'&&!$('panel').hidden)openPanel('set')}
 function artPgSet(v){artPgPref=v=='off'?'off':'on';keep('raid-pg',artPgPref);if(openP=='set'&&!$('panel').hidden)openPanel('set')}
 function artReach(f){if(f.dead||f.sub>0||f.hide>0||!G||mode!='play')return 0;const p=G.p,d=Math.hypot(f.x-p.x,f.y-p.y),st=G.st;
@@ -4519,9 +4597,10 @@ function artSet(v){artOff=v=='classic';ART=!artOff&&AM.ok==1;AM.pre=null}
 function artWxSet(v){artWxPref=v=='off'?'off':'on';keep('raid-wx',artWxPref);if(openP=='set'&&!$('panel').hidden)openPanel('set')}
 /* ---------- town and room floors: art/ground/town_<layout> and room_<place>_<layout>, small, drawn whole ---------- */
 let artHG=false;
-function artHomeGround(){artHG=false;if(!ART||!hv||!AM.man)return false;const R0=ROOMS[place];if(!R0)return false;const lay=Object.keys(R0).find(k=>R0[k]===hv.m);if(!lay)return false;
+function artHomeGround(){artHG=false;if(!ART||!hv||!AM.man){if(hv&&artPend()){c.fillStyle='#120e0c';c.fillRect(0,0,hv.m.w,hv.m.h);return artHG=true}return false}const R0=ROOMS[place];if(!R0)return false;const lay=Object.keys(R0).find(k=>R0[k]===hv.m);if(!lay)return false;
   const g=AM.man.ground?.[place=='town'?'town_'+lay:'room_'+place+'_'+lay];if(!g)return false;let ok=1;AM.tick++;
-  for(let j=0;j<g.rows;j++)for(let i=0;i<g.cols;i++){if(!g.have.includes(j*g.cols+i))continue;if(artGTile(g,i,j).st!=2)ok=0}if(!ok)return false;
+  let wt=0;for(let j=0;j<g.rows;j++)for(let i=0;i<g.cols;i++){if(!g.have.includes(j*g.cols+i))continue;const e=artGTile(g,i,j);if(e.st!=2){ok=0;if(e.st==1)wt=1}}
+  if(!ok){const k='hg'+(g.img||g.dir);AM[k]??=performance.now();if(wt&&performance.now()-AM[k]<ARTWAIT){c.fillStyle=g.base||'#120e0c';c.fillRect(0,0,hv.m.w,hv.m.h);return artHG=true}return false}
   const S0=g.tile,sm=c.imageSmoothingEnabled;c.imageSmoothingEnabled=true;for(let j=0;j<g.rows;j++)for(let i=0;i<g.cols;i++){const e=AM.gt.get(artGK(g,i,j));if(e?.st==2)c.drawImage(e.im,e.sx,e.sy,g.px,g.px,i*S0,j*S0,S0+.5,S0+.5)}
   c.imageSmoothingEnabled=sm;return artHG=true}
 /* Onslaught: fetch the sheets of the queued wave before it arrives (the arena would otherwise preload every zone) */
@@ -4530,7 +4609,7 @@ function artWaveAhead(){if(!ART||!G?.ar||!G.q?.length||AM.wq===G.q)return;AM.wq=
 
 /* ---------- The world ---------- */
 function draw(now){artC0=c;artDT=Math.min(.1,Math.max(0,now/1000-artT));artT=now/1000;if(AM.map!==MAP?.id){AM.map=MAP?.id;AM.ru.clear();AM.rp.clear()}if(!shakeOn)shake=0;if(mode=='home')return drawHome(now);if(mode=='menu')return drawTitle(now);
-  if(artOf!=MAP.id)artMap();const t=now/1000;if(G&&AM.pre!==G)artPreload();artWaveAhead();if(G){const p=G.p;const ca=1-Math.pow(.84,artDT*60);cam.x+=(p.x-cam.x)*ca;cam.y+=(p.y-cam.y)*ca;const z=mode=='play'&&p.still>.7&&!G.foes.some(f=>f.m=='hunt')?.72:1;zoom+=(z-zoom)*(1-Math.pow(.95,artDT*60));if(Math.abs(z-zoom)<.0003)zoom=z;artZT=z}else artZT=zoom;Z=ZB*zoom;
+  if(artOf!=MAP.id)artMap();const t=now/1000;if(G&&AM.pre!==G)artPreload();artWaveAhead();if(G){const p=G.p;const ca=1-Math.pow(.84,artDT*60);cam.x+=(p.x-cam.x)*ca;cam.y+=(p.y-cam.y)*ca;const z=mode=='play'&&p.still>.7&&!G.foes.some(f=>f.m=='hunt')?.72:1;zoom+=(z-zoom)*(1-Math.pow(.95,artDT*60));if(Math.abs(z-zoom)<.0003)zoom=z;artZT=z}else artZT=zoom;Z=ZB*zoom*artCamK();
   const hw=vw/Z/2,hh=vh/Z/2,cx=cam.x+(shake?rnd(shake,-shake):0),cy=cam.y+(shake?rnd(shake,-shake):0);shake=shake<.4?0:shake*.86;artEX=Math.round(D*(vw/2-cx*Z));artEY=Math.round(D*(vh/2-cy*Z));
   const on=(x,y,r)=>Math.abs(x-cx)<hw+r&&Math.abs(y-cy)<hh+r,onB=([a,b,w,h])=>a<cx+hw+20&&a+w>cx-hw-20&&b<cy+hh+20&&b+h>cy-hh-20,fl=i=>calm?1:1+.07*Math.sin(t*9+i*2.3)+.04*Math.sin(t*17+i);
   const foes=G?G.foes.filter(f=>on(f.x,f.y,280)):[],cones=new Map;for(const f of foes)if(f.k!='wolf'&&!G.ar&&!(f.stun>0)&&!(f.sub>0))cones.set(f,view(f));
