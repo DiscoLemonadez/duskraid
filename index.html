@@ -479,6 +479,88 @@ button.spot:active:not(:disabled){transform:translate(-50%,-50%) scale(.98)!impo
 </style>
 <style>#bjo{width:max-content;max-width:calc(100% - 164px);margin:4px auto 0;padding:2px 10px;border-radius:12px;background:#15110dd9;border:1.5px solid #6b5a3a;color:#e8d9b8;font:700 12px/1.3 var(--bf);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bjo::before{content:'';display:inline-block;width:6px;height:6px;transform:rotate(45deg);background:#d1a548;margin:0 7px 1px 0;vertical-align:middle}#bjo.bad::before{background:#c0503a}#bjo.bad{border-color:#8a3a2a;color:#ff9a8a}#bjo[hidden]{display:none}@media(orientation:landscape){#bjo{max-width:40vw}}.qrow .qk{display:block;font:700 12px/1.2 var(--bf);color:var(--soft);margin-bottom:2px}.qrow .qk u{text-decoration:none;text-transform:uppercase;letter-spacing:.06em;font-size:10.5px;display:inline-block;margin-right:6px;padding:1px 6px;border-radius:4px;background:#3a2a18;color:#f0c870;border:1px solid #6b5a3a}.qrow .qh{display:block;font-size:13px;line-height:1.25;color:#cbbfa6;margin:2px 0 3px}.qnew b{font-size:16px}</style><style>#mqi{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--topb,96px) + 46px);background:#2a1d10e6;border:2px solid #c9a35c;color:#ffd98a;border-radius:20px;padding:4px 12px;font:700 13px/1.2 var(--bf);white-space:nowrap;pointer-events:none}#mqi[hidden]{display:none}</style>
 <style>.mqpage{background:#2b2116;border-color:#6a5236}.mqpage b{font-size:16px;color:#f0d79a}.mqpage .mqclue{font-family:Georgia,serif}</style>
+<style>
+/* quest window, journal, tracker, popup (questwin.js) */
+#pbody .qwgiver{margin-bottom:6px}
+#pbody .qwhead{margin:6px 0 2px;gap:2px;background:linear-gradient(#2a1e15,#211810)}
+#pbody .qwhead b{font:400 24px/1.1 var(--hf);color:#f3e7cf;letter-spacing:.01em}
+#pbody .qwhead small{opacity:1;color:var(--soft);font-weight:700}
+#pbody .qwsub{margin:2px 0 0;color:#f0c870;font-weight:700;font-size:15px;line-height:1.3}
+#pbody .qws{margin:12px 0 0}
+#pbody .qws h4{display:flex;align-items:center;gap:10px;margin:0 0 6px;font:400 20px/1 var(--hf);color:#f0d79a}
+#pbody .qws h4::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#8a6a3a,#8a6a3a00)}
+#pbody .qws p{margin:0 0 7px;font-size:15px;line-height:1.45;color:var(--ink)}
+#pbody .qws p.mqclue{color:#e8d8b8}#pbody .qws p.mqhint{color:#b9dc8c;font-size:14px}
+#pbody .qws .mqverse{margin:2px 0 8px 18px}
+.qwo{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.qwo li{display:grid;grid-template-columns:16px 1fr;gap:8px;align-items:start;font-size:15px;line-height:1.3}
+.qwo li i{position:relative;width:12px;height:12px;margin-top:3px;border:2px solid #b89a62;border-radius:3px;background:#120d0a}
+.qwo li.ok i{background:#4f7a32;border-color:#9ccc74}
+.qwo li.ok i::after{content:'';position:absolute;left:2.5px;top:-1px;width:3px;height:7px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.qwo li.ok span{color:#b4d49a}
+.qwo em{font-style:normal;font-weight:700;color:#f0c870;white-space:nowrap}
+.qwo li.ok em{color:#b4d49a}
+#pbody .qws p.qwl{margin:8px 0 5px;font-size:13px;color:var(--soft)}
+.qwr{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.qwr li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;background:#1a130f;border:1.5px solid #4a3828;border-radius:8px;padding:6px 9px}
+.qwr li>svg{width:32px;height:32px}
+.qwr b{display:block;font-size:15px;line-height:1.2;color:var(--ink)}.qwr b.t3{color:#ffb04c}.qwr b.t2{color:#c79bff}.qwr b.t1{color:#7fb8ff}
+.qwr small{display:block;margin-top:1px;font-size:13px;line-height:1.3;color:var(--soft)}
+#pbody .qwbtns{position:sticky;bottom:-1px;z-index:1;display:grid;gap:6px;margin:12px -2px 0;padding:8px 2px 4px;background:linear-gradient(#241c1800,var(--panel) 30%)}
+#pbody .qwbtns button{width:100%;min-height:46px;margin:0}
+#pbody .qwbtns button.qsw:not(:disabled){background:#57493f;border-color:#7a6450;color:var(--ink)}
+#pbody .qwbtns button.alt{min-height:40px;background:#3a2d24;border-color:#5a4430;color:var(--ink)}
+#pbody .qwbty .qwface{width:64px;height:76px;border-radius:10px;border:2px solid #8a6a3a;overflow:hidden}
+#pbody .qwbty .qwface svg{display:block;width:100%;height:100%}
+#pbody .qwbty .say{align-self:center}#pbody .qwwho{color:var(--soft);font-size:13px}
+#pbody .qwcard{background:#1e1611;border:1.5px solid #5a4430;border-radius:12px;padding:4px 12px 12px;margin:8px 0}
+#pbody .qwcard .lead.mqnote{margin-top:10px}
+.qwstory{display:grid;gap:6px}
+.qwch{background:#1e1611;border:1.5px solid #4a3828;border-radius:10px;padding:0 12px}
+.qwch summary{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:700;font-size:15px;list-style:none}
+.qwch summary::-webkit-details-marker{display:none}
+.qwch summary::before{content:'';flex:none;width:0;height:0;border:5px solid transparent;border-left:7px solid #c9a35c;margin-right:-2px;transition:transform .15s}
+.qwch[open] summary::before{transform:rotate(90deg) translateX(2px)}
+.qwch summary span{flex:1}.qwch summary i{font-style:normal;font-size:12px;color:#b4d49a}
+.qwnow{border-color:#8a6a3a;padding:8px 12px}.qwcht{margin:0 0 4px;font-weight:700;font-size:15px;color:#f0d79a}
+.qwst{margin:0 0 10px;padding:0 0 0 20px;display:grid;gap:6px;font-size:14px;line-height:1.4}
+.qwst b{display:block;color:var(--ink)}.qwst span{display:block;color:#d8c9aa;font-style:italic}
+.qwclose{margin:0 0 12px;font-style:italic;font-size:14px;line-height:1.45;color:#e8d8b8}
+.qrow[data-qi]>div{cursor:pointer;border-radius:6px}
+.qrow[data-qi]>div:focus-visible{outline:2px solid var(--go);outline-offset:3px}
+.qrow[data-qi] .qk::after{content:'Details \203A';float:right;margin-left:8px;color:#f0c870;font-weight:700}
+.qrow[data-qi] .qh{display:none!important}
+/* tracker */
+#mqo{width:min(264px,calc(100% - 172px));max-width:none;margin:6px auto 0;padding:5px 10px 7px;border-radius:8px;background:linear-gradient(#1c140fea,#130d0ae0);border:1.5px solid #6b5236;border-left:3px solid #d1a548;color:#f3e7cf;font:600 12.5px/1.25 var(--bf);white-space:normal;overflow:hidden;text-overflow:clip;text-align:left;pointer-events:auto;cursor:pointer;box-shadow:0 2px 10px #0009}
+#mqo[hidden]{display:none}
+#mqo .qth{display:flex;align-items:baseline;gap:8px;margin:0 0 3px}
+#mqo .qth b{flex:1;min-width:0;font:400 16px/1.1 var(--hf);color:#f0d79a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mqo .qth small{flex:none;font:700 11px/1 var(--bf);color:var(--soft)}
+#mqo .qwo{gap:2px}#mqo .qwo li{grid-template-columns:11px 1fr;gap:6px;font-size:12.5px;line-height:1.25}
+#mqo .qwo li i{width:8px;height:8px;margin-top:3px;border-width:1.5px;border-radius:2px}
+#mqo .qwo li.ok i::after{left:1.5px;top:-1.5px;width:2.5px;height:5.5px;border-width:0 1.5px 1.5px 0}
+#mqo .qti{margin:4px 0 0;padding-top:3px;border-top:1px solid #4a3828;color:#ffd98a;font-size:12px}
+#mqo .qti::before{content:'';display:inline-block;width:6px;height:6px;margin:0 6px 1px 1px;transform:rotate(45deg);background:#ffd98a;vertical-align:middle}
+#hud:has(#mqo:not([hidden])) #mqi{display:none}
+#bjo{width:min(264px,calc(100% - 172px));max-width:none;margin:4px auto 0;padding:4px 10px 6px;border-radius:8px;background:linear-gradient(#1c140fea,#130d0ae0);border:1.5px solid #5a4a36;border-left:3px solid #9a8a6a;white-space:normal;text-align:left;font:600 12.5px/1.25 var(--bf);pointer-events:auto;cursor:pointer;box-shadow:0 2px 10px #0009}
+#bjo::before{content:'Bounty';display:block;width:auto;height:auto;margin:0 0 2px;transform:none;background:none;font:400 15px/1.1 var(--hf);color:#e8c88a}
+#bjo.bad::before{background:none;color:#ff9a8a}
+@media(orientation:landscape){#mqo,#bjo{width:min(300px,40vw)}}
+/* short landscape screens: the tracker moves to the left column under Pause, clear of the player, the boss bar and the buttons */
+@media(orientation:landscape) and (max-height:560px){#qwtrk{position:absolute;left:calc(12px + env(safe-area-inset-left,0px));top:calc(var(--topb,96px) + 54px);width:min(246px,29vw)}#qwtrk #mqo,#qwtrk #bjo{width:100%;margin:0 0 4px}#qwtrk #mqo{padding:4px 8px 5px}#qwtrk .qwo li,#qwtrk #bjo{font-size:12px}#qwtrk #mqo .qth b{font-size:15px}#qwtrk #bjo::before{font-size:14px}}
+/* popup */
+#qwpop{position:fixed;left:50%;top:54%;z-index:6;width:max-content;max-width:min(360px,86vw);padding:10px 20px 12px;text-align:center;pointer-events:none;opacity:0;visibility:hidden;transform:translate(-50%,10px);background:radial-gradient(ellipse at 50% 0,#2e2013f2,#160f0aeb 70%);border:1.5px solid #c9a35c;border-radius:10px;box-shadow:0 0 0 1px #000,0 8px 28px #000b}
+#qwpop.on{visibility:visible;animation:qwin .35s ease-out forwards}#qwpop.off{visibility:visible;animation:qwout .5s ease-in forwards}
+#qwpop small{display:block;font:700 13px/1 var(--bf);letter-spacing:.06em;color:#e8c070}
+#qwpop b{display:block;margin:5px 0 3px;font:400 25px/1.1 var(--hf);color:#ffe9b8;text-shadow:0 0 12px #c9a35c66}
+#qwpop.big b{font-size:30px}
+#qwpop p{margin:2px 0 0;font:italic 15px/1.35 var(--bf);color:#e8d8b8}
+#qwpop em{display:block;margin-top:7px;font:700 14px/1.25 var(--bf);color:#b9dc8c}
+@keyframes qwin{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes qwout{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-6px)}}
+@media(orientation:landscape) and (max-height:500px){#qwpop{top:auto;bottom:calc(90px + env(safe-area-inset-bottom,0px));max-width:min(340px,44vw);padding:6px 14px 8px}#qwpop small{font-size:12px}#qwpop b{margin:3px 0 2px;font-size:20px}#qwpop.big b{font-size:22px}#qwpop p{font-size:13px;line-height:1.3}#qwpop em{margin-top:4px;font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){#qwpop.on{animation:none;opacity:1;transform:translate(-50%,0)}#qwpop.off{animation:none;opacity:0;visibility:hidden}}
+</style>
 <div id="kit" hidden><section>
   <div class="pane"><h2><span id="kname">Character</span><small id="khp"></small></h2><div id="spage"></div><div id="who"><canvas id="doll" width="224" height="348" aria-label="Your character"></canvas><div id="worn"></div></div><div id="st"></div><div id="krow"><button type="button" id="relook">Name and look</button><div id="ktab"></div></div></div>
   <div class="pane" id="spane"><h2><span id="kt">Bag</span><small id="kn"></small></h2><div id="tabs" role="group" aria-label="Show"></div><div id="cells" class="cl"></div><div id="pouch" hidden></div><div id="info"></div></div>
@@ -3348,6 +3430,452 @@ const mqPageHtml=(n,full)=>{const P=MQPAGES[n],m=MQ[n-1]&&MAPS[MQ[n-1].map];retu
   b.insertAdjacentHTML('afterbegin','<p class="lead mqnote">The main quest is optional. Every map can be raided without it.</p>');
   const got=[1,2,3,4,5,6].filter(mqPage);
   b.insertAdjacentHTML('beforeend',`<h3 class="mqh3">Torn pages (${got.length} of 6)</h3>`+(got.length?got.map(n=>mqPageHtml(n)).join(''):'<p class="mqnote">Each chapter of the main quest turns up a page torn from an old journal. You have found none yet.</p>'))}}
+/* Duskraid quest text: main quest chapters 1-6 and the finale (QW), bounty board flavor (BW). Data only. */
+const QW={
+ 1:{name:'The Stolen Banner',giver:'Warden Aldric',
+  open:'So you are the raider the town keeps talking about. I am Aldric, warden of this Keep. Gruk\'s goblins stole our chapel\'s old banner, and something worse than cloth went with it. Help me if you will, though the wild places are yours to raid either way.',
+  close:'A Dusk Shard. I prayed I would never see one again. There are five more, and each has found a master. Hang the banner back in the chapel; it flew for a better man than any of us.',
+  steps:{
+   plans:{title:'Find the war plans',
+    desc:'Gruk cannot read a word, yet his raiders strike our farms as if they followed a map. Someone draws his plans, and he keeps them close. A warchief who cannot read still sleeps beside his plans, so look where the brute lays his head, and mind the captain who guards his sleep. I want to know why goblins would steal a chapel banner and leave the silver on the altar beside it.',
+    obj:[{t:'Find Gruk\'s war plans in the Goblin Warcamp',n:1}],
+    prog:'Nothing yet? Gruk\'s scrawls will not read themselves, and his raiders will not wait for us.',
+    done:'Crude scrawls, but clear: the banner was fused with something that glows like a dying coal. Goblins do not steal for faith. Something told Gruk what that cloth was worth.',
+    hint:'Search the command tent in the War fort. A goblin captain stands guard.'},
+   banner:{title:'Take the banner from Gruk',
+    desc:'So the banner carries something, and Gruk knows it. He will not hang a prize like that on a pole for any thief to grab. What a warchief prizes, he keeps within arm\'s reach. Bring the banner back to me, and do not linger over it once it is yours. Old cloth that has flown over a siege remembers things, and some of what it remembers should stay forgotten.',
+    obj:[{t:'Defeat Warchief Gruk and take the banner',n:1}],
+    prog:'Gruk still carries it? Then he still hears it whispering. That is reason enough to hurry.',
+    done:'Warm to the touch, and whispering. Do not answer it. I saw that banner fly once, a lifetime ago, and it never whispered then. Fire will quiet it.',
+    hint:'Defeat Warchief Gruk while this task is active. He carries the banner himself.'},
+   cleanse:{title:'Cleanse the banner',
+    desc:'The thing inside that banner has fed on war, on every raid Gruk\'s band carried out beneath it. Fire can burn the mark of war away, but not just any fire. Where the goblins first set the land alight, the ground still remembers the burning. Find their oldest ashes, lay the banner there and hold your ground until it burns clean. They will come for it. Let them.',
+    obj:[{t:'Hold your ground until the banner burns clean',n:1}],
+    prog:'It still whispers? Then the fire has not finished with it. Neither have you.',
+    done:'In the ashes lies something hard and dark: a shard. So it begins again. Wrap it in the banner and bring both home, and touch the shard as little as you can.',
+    hint:'Take the banner to the ruined hearth at the Burned farm and hold your ground there.'},
+   escape:{title:'Escape with the banner',
+    desc:'You have the banner, and wrapped inside it, a shard of something I hoped was gone from this world. Every goblin in the camp can smell it now. They do not know what it is, only that it is precious, and that is enough to make them brave. Do not stop for loot you cannot carry. Get to the portal and bring both home to the Keep.',
+    obj:[{t:'Escape the Goblin Warcamp alive with the banner',n:1}],
+    prog:'You came back without it? Then it is still out there, and someone else will pick it up.',
+    done:'You made it out, and the banner with you. Bring the shard inside, quickly. I do not like the way the torches lean toward it.',
+    hint:'Reach the portal while carrying the banner.'}
+  }},
+ 2:{name:'The Gatebreaker',giver:'Warden Aldric',
+  open:'Mogrul the Gatebreaker has smashed every door in the Dark Wilds. I took him for a brute. Now I think he is practicing, and there is only one gate here worth breaking.',
+  close:'The founders broke the Dusk Knight\'s crown into six shards and hid them in the wild places. Now the shards are choosing hosts, and the seal beneath this Keep grows thin. I know those carvings by heart.',
+  steps:{
+   lore:{title:'Read what the founders carved',
+    desc:'The founders left a record in the Dark Wilds, cut into stone before this Keep had a name. If Mogrul is practicing on doors, I want to know which door he means to break, and those carvings will tell you. The town\'s first secrets sleep beside its first dead. Go where the first of us were buried and read what the founders carved. Read all of it. They never wasted a word.',
+    obj:[{t:'Read the founders\' carvings in the Dark Wilds',n:1}],
+    prog:'Have you read the carvings yet? Stone is patient. Mogrul is not.',
+    done:'A seal beneath the Keep, and a key hidden where the old walls still stand. Word for word, yes. I have had a long time to read old stones.',
+    hint:'Find the carved inscriptions inside the Old crypt in the Dark Wilds.'},
+   key:{title:'Recover the founders\' key',
+    desc:'Before there was a Keep, there was an older fort in the Wilds. Its walls still stand, broken and grown over, and the founders hid their key in its heart. Where the old walls still stand, one hearthstone sits loose. Find it before Mogrul does. A gate can be broken, but a key opens it quietly, and I would rather nothing beneath this Keep were opened at all.',
+    obj:[{t:'Recover the founders\' key',n:1}],
+    prog:'Still searching? The hearth has not moved. The founders built things to last.',
+    done:'An iron key, heavier than it looks. Keep it close, but do not use it. Now the beast. He has battered every gate in the Wilds, so let him find one that will not give.',
+    hint:'Search the broken hearth in the Ruined keep.'},
+   break:{title:'Break the Gatebreaker',
+    desc:'Mogrul\'s hide is cracked from a hundred broken doors, and the shard sits deep in those cracks. Steel will not pry it loose. Let the Gatebreaker meet a gate he cannot break. The founders hung one door in iron, behind walls you have already walked, and it has never once given way. Stand before it, let him charge, and step aside at the last moment. Then finish him.',
+    obj:[{t:'Make Mogrul charge a gate he cannot break',n:1},{t:'Defeat Mogrul the Gatebreaker',n:1}],
+    prog:'He still roams the Wilds? Then the shard is still in him, and he is still practicing.',
+    done:'Mogrul staggers, and a shard drops from the cracks in his hide. Good. That door has held for longer than anyone remembers. It will hold a while yet.',
+    hint:'With the key in hand, lure Mogrul into charging the iron door of the Ruined keep, then finish him.'},
+   escape:{title:'Escape the Wilds',
+    desc:'The Dark Wilds have a long memory. Every beast in them will know the moment Mogrul falls, and the shard you carry will call to them like a supper bell. Take the key and the shard, and keep to paths you know. The woods close in behind careless raiders, and I have buried enough of those to fill a crypt of my own.',
+    obj:[{t:'Escape the Dark Wilds alive with the shard',n:1}],
+    prog:'No shard? Then the Wilds have it, and the Wilds give nothing back for free.',
+    done:'Two shards. I can feel them from here, humming at each other through the walls. Lock them in the vault, and do not sleep beside them.',
+    hint:'Reach the portal while carrying the shard.'}
+  }},
+ 3:{name:'The Hunger in the Hollow',giver:'Warden Aldric',
+  open:'The Howling Hollow has gone quiet, and that is worse than the howling. Fenmaw swallowed her shard, and her eldest pup carries a sliver of it. Find the pup first.',
+  close:'Three shards, half a crown. Whatever sleeps beneath this Keep has begun to dream. Some nights it calls my name.',
+  steps:{
+   pines:{title:'Follow the howls',
+    desc:'Wolves do not hide from hunters. They hide from strangers. Three old pines mark where the pack first sang, high up where the wind carries a howl across the whole Hollow. Wolves answer only those who feed them, so bring raw meat and leave an offering at each marked tree. When the pack decides you belong at its table, the eldest will come to see who sits there.',
+    obj:[{t:'Leave raw meat at the marked pines',n:3}],
+    prog:'The Hollow is still silent? Then the pack has not tasted your offering. Bring meat.',
+    done:'Somewhere close, the howls answer. They are hungry, and they are coming. Stand your ground. The eldest does not share its supper.',
+    hint:'Find the three marked pines on Pine ridge. Bring raw meat and leave some at each.'},
+   alpha:{title:'Draw out the eldest',
+    desc:'Fenmaw\'s eldest has grown huge on the sliver it swallowed. It has its mother\'s hunger and none of her caution. Lay the feast, and the eldest comes to claim it, and it will not come slowly. Kill it, take its fang, and keep that fang close. It is the one thing in the Hollow its mother would cross the world to find.',
+    obj:[{t:'Slay the Dire Alpha and take its fang',n:1}],
+    prog:'The alpha still hunts? Then the pines are still waiting. Feed them, and it will come.',
+    done:'The fang hums with the same cold light as the shards. I know that light. Some nights I see it when I close my eyes. Now go and call its mother.',
+    hint:'With all three offerings laid, the dire alpha comes hunting. Kill it and take its fang.'},
+   mother:{title:'Call the mother',
+    desc:'Fenmaw does not come when called. She comes when she grieves. A mother always comes to the bones of her young, and the Hollow has one place where the pack leaves its dead to whiten. Take the fang there and hold it while the light fades. The dark will gather before she does. Do not run from it. When she comes, she will come for you, and only one of you leaves.',
+    obj:[{t:'Call the Pack Mother with the fang',n:1},{t:'Defeat Fenmaw the Pack Mother',n:1}],
+    prog:'Has she come? No. Then the bones have not heard your call yet. Hold longer.',
+    done:'Fenmaw falls and coughs up the shard she swallowed. Three now. Did you hear anything down there, when the light went? A voice? No. No, of course not.',
+    hint:'Hold the fang in the Bone pit until the light fades, then face Fenmaw.'},
+   escape:{title:'Escape the Hollow',
+    desc:'The Hollow will howl again tonight, and it will be howling for you. Every wolf still breathing knows you killed their mother. The shard she swallowed is slick and warm, and it pulls toward the dark. Hold on to it. Move fast, keep the wind at your back, and do not stop to listen if something in the trees calls your name.',
+    obj:[{t:'Escape the Howling Hollow alive with the shard',n:1}],
+    prog:'Empty-handed? Then the Hollow has the shard again, and some new beast will eat it.',
+    done:'You made it. Wash the blood off before you come inside; the hounds in the yard can smell her on you. And the shard... give it here. I am used to the cold.',
+    hint:'Reach the portal while carrying the shard.'}
+  }},
+ 4:{name:'The Crown of Mounds',giver:'Warden Aldric',
+  open:'The Barrow King wears his shard as a crown jewel, and his bone totems turn aside every blade. The dead are particular about order. Learn how they were buried before you go knocking.',
+  close:'Four shards. The first king sleeps again, which is more than I have managed in three hundred… in a long time.',
+  steps:{
+   graves:{title:'Read the dead',
+    desc:'The barrow kings were laid in the earth one after another, and the dead have never forgotten who came first. Before you face the Barrow King, learn that order. Their chapel stands where the hills fold low and the wind cannot reach, and each king lies beneath his own mark: a sun, a moon or a star. Read every stone. The verses are riddles, but the dead are honest.',
+    obj:[{t:'Read the barrow kings\' gravestones',n:3}],
+    prog:'You have not read them all? Then you do not know the order, and the dead will know it too.',
+    done:'Three kings, three verses. The order matters more than the names. Keep the verses in your journal. Forget them, and the barrow will remind you.',
+    hint:'Find the three gravestones in the Hollow chapel and read each one. Their verses tell who was buried first.'},
+   totems:{title:'Break the totems in order',
+    desc:'The Barrow King\'s ward lives in his bone totems, and each one bears the mark of a buried king. Strike them down at random and the dead take offense, then rise to say so. Lay them to rest as they were laid: the first king\'s mark first, the last king\'s mark last. Your verses hold the order. Trust them more than your blade.',
+    obj:[{t:'Break the Barrow King\'s totems in burial order',n:1}],
+    prog:'The ward still holds? Then the order was wrong. Read the verses again.',
+    done:'The ward breaks without a sound. Good. The dead forgive a great deal if you show them respect. The living are harder to please.',
+    hint:'The Barrow King\'s totems bear the same marks as the gravestones. Break them in the order the kings were buried. Get it wrong, and the dead take offense.'},
+   crown:{title:'Unseat the King',
+    desc:'With his ward broken, the Barrow King is only a corpse in a crown. But he is a stubborn corpse. Strike quickly while his ward is open. Hesitate, and he will raise a totem again, and you must break it in its proper place before you can hurt him. When he falls, take the Shard Crown from his skull. It will be cold. Everything he touches is cold.',
+    obj:[{t:'Unseat the Barrow King and take his crown',n:1}],
+    prog:'He still wears the crown? Then he still rules those hills, and they never wanted a king.',
+    done:'The Shard Crown rolls from his skull, still cold. But it was never his. It belonged to the first king, and the first king is still waiting.',
+    hint:'If he raises his totems again, break them in the same order. Strike him down while his ward is open.'},
+   rest:{title:'Return the crown',
+    desc:'Long before the Barrow King, another king was laid in these hills, the first of them all. The crown was his, and the dead will not rest until he has it back. Search among the graves for the oldest stone, cracked and leaning, carved with the first mark in your verses. Hold the crown there while the dead rise to stop you. They will. They always do.',
+    obj:[{t:'Return the crown to the first king and hold fast',n:1}],
+    prog:'The first king still waits? Then his crown sits in your pack, and the dead know it.',
+    done:'The crown crumbles to dust, and only the shard remains. A king laid to rest after all these centuries. I envy him.',
+    hint:'Find the oldest grave in the Gravefield. It bears the first king\'s mark. Hold the crown there while the dead rise.'},
+   escape:{title:'Escape the barrows',
+    desc:'The Barrow Hills do not like being disturbed, and tonight you have disturbed them thoroughly. The dead you laid down will stay down, but there are others, and the shard in your pack has woken them. Walk softly between the mounds. If the ground trembles under you, run. And do not let the fog turn you around.',
+    obj:[{t:'Escape the Barrow Hills alive with the shard',n:1}],
+    prog:'Nothing? Then the hills have swallowed it again, and the dead do not return what they take.',
+    done:'Four shards. Two more, and the seal can be remade. Strange. I used to count the years. Now I count shards.',
+    hint:'Reach the portal while carrying the shard.'}
+  }},
+ 5:{name:'The Drowned Bells',giver:'Warden Aldric',
+  open:'Mother Murk dragged the Weeping shrine under the marsh, shard and all. The village that prayed there drowned with it. Its bells are still down there, and so, I think, is the way to raise it.',
+  close:'Five shards. The last time I heard those bells was the night we sealed him. Rest while you can. The last shard will not come quietly.',
+  steps:{
+   bells:{title:'Find the drowned bells',
+    desc:'The drowned village rang three bells to call the faithful: one for prayer, one for trade, and one for the woods where the lost were mourned. The water took the bells, but not their voices. They still hum beneath the surface if you stand close and listen. Find all three. Mother Murk will not have hidden them well. She has never feared anyone coming to look.',
+    obj:[{t:'Find the drowned bells in the Drowned Marsh',n:3}],
+    prog:'Have you found them all? Listen for the humming. The marsh is loud, but the bells are louder.',
+    done:'Three bells, green with rot, and each still hums at a touch. Now they must be rung, and rung right. The marsh punishes a wrong note.',
+    hint:'Three bells lie half-sunk in the marsh: in the Drowned village, the Flooded chapel and Rotwood. Listen for the humming.'},
+   ring:{title:'Ring the bells in order',
+    desc:'Bells rung out of order are only noise, and noise wakes the drowned. The village had a proper order, and one man wrote it down: a fisherman who lost his boy to the marsh and never stopped mourning him. His note still hangs where the market stalls stood before the water came. Read it, then ring the bells as he wrote. Ring one wrong, and the drowned will come to complain.',
+    obj:[{t:'Ring the drowned bells in the right order',n:3}],
+    prog:'Still silent out there? Then the order is wrong. Find the fisherman\'s words.',
+    done:'The last toll rolls across the water, and the water answers. Something is rising. Whatever it is, Mother Murk will want it back.',
+    hint:'A fisherman in the Drowned village left a note about the order. Stand at a bell to ring it. Get it wrong, and the drowned come to complain.'},
+   shrine:{title:'Raise the Weeping shrine',
+    desc:'What the bells call up, the Queen of the Drowned will try to drag back down. The Weeping shrine will rise from the water, and its altar must be held until the rite is done. Stand on it. Do not step off, not for loot, not for breath. The drowned will crawl from the mud to pull you down, and Mother Murk will come from below. Hold the shrine first. Then end her.',
+    obj:[{t:'Hold the risen shrine until the rite is done',n:1},{t:'Defeat Mother Murk',n:1}],
+    prog:'Mother Murk still sings under the water? Then the shrine is still hers. Take it back.',
+    done:'Mother Murk sinks for the last time, and the shrine gives up its shard. The village can mourn properly now. Some debts are paid in bells. Some are never paid at all.',
+    hint:'Hold the altar of the risen shrine against the drowned. Mother Murk will come from below. End her once the shrine is secure.'},
+   escape:{title:'Escape the marsh',
+    desc:'The marsh is waking, and it does not want you to leave. Any pool you pass could have something waiting beneath it. Mother Murk\'s flood is draining, but the ground is soft and the drowned are slow to give up. Keep moving, keep to dry ground where you can, and bring that shard home. Five is one shy of a whole crown.',
+    obj:[{t:'Escape the Drowned Marsh alive with the shard',n:1}],
+    prog:'You lost it to the water? Then the marsh will keep it, and the marsh keeps things forever.',
+    done:'You are soaked to the bone, and the shard with you. Sit by the fire. So you heard the bells too. I had hoped I was the last one left who remembered them.',
+    hint:'Reach the portal while carrying the shard.'}
+  }},
+ 6:{name:'The Dusk Forge',giver:'Warden Aldric',
+  open:'Old Boiler has spent a year at his anvil, forging armor for a knight three centuries dead. He cools every plate with his shard, and the work is nearly done. I would rather the Dusk Knight came back naked.',
+  close:'Six shards, and the armor stays unfinished. When you are ready, I will open the Keep\'s lowest door.',
+  steps:{
+   coolant:{title:'Steal the coolant',
+    desc:'You cannot fight a furnace with bare hands, and Old Boiler is more furnace than man now. But even fire fears what the furnace drinks. Deep in the foundry, where the ore is melted down, the old vents breathe steam in a steady rhythm, and somewhere in that steam the workers kept their coolant. Learn the rhythm before you reach in. Steam takes the skin off a careless hand.',
+    obj:[{t:'Steal coolant flasks in the Cinder Foundry',n:3}],
+    prog:'No coolant yet? Then you would face a furnace with nothing but courage. It will not be enough.',
+    done:'Three flasks, colder than any well; even the steam shies from them. Good. Old Boiler will not expect anything that can hurt him.',
+    hint:'The steam vents of the Smelter hide what the furnace drinks. Learn their rhythm before you reach in.'},
+   core:{title:'Bring down the Furnace King',
+    desc:'Old Boiler has stoked himself with the shard until his heart runs molten. A king of furnaces keeps his heart where the fire burns hottest, and he will not give it up while he stands. Bring him down. When he boils over, the very floor around him burns. Get close with a flask in hand and douse him, then strike while he sputters. His Molten Core is your prize.',
+    obj:[{t:'Defeat Old Boiler the Furnace King',n:1}],
+    prog:'Old Boiler still works his anvil? Then the armor is still growing. Hurry.',
+    done:'His Molten Core spills free and burns through your gloves. Coolant will only hold it back for a while. Quench it, and quickly.',
+    hint:'Defeat Old Boiler. When he boils over, get close with a flask in hand to douse him.'},
+   quench:{title:'Quench the core',
+    desc:'The core will not cool in a bucket, and it will not cool in the snow. It needs the deep water the old smiths used for their blades. The rails once carried ore to a pool where the hot iron hissed. Follow them to their end, sink the core in that water and do not let go, whatever crawls out of the foundry to stop you. When the pool goes still, the shard is yours.',
+    obj:[{t:'Quench the Molten Core until it goes cold',n:1}],
+    prog:'The core still burns? Then the old pool is still waiting for it. Do not let the coolant run dry.',
+    done:'The pool screams, then goes still. What is left is a shard, cold at last. Six. I never thought I would see all six together again. Not in one lifetime. Not even in mine.',
+    hint:'Old rails run through the Rail yard. Follow them to their end, then hold the core in the water and do not let go.'},
+   escape:{title:'Escape the foundry',
+    desc:'The foundry is coming apart around you. With Old Boiler dead, the furnaces have no one to tend them, and the pressure has nowhere to go. Rails buckle, vents scream, and every foreman still standing wants you dead. The last shard is in your pack. Do not stop for scrap, and do not stop for gold. If the floor glows, you are standing in the wrong place.',
+    obj:[{t:'Escape the Cinder Foundry alive with the shard',n:1}],
+    prog:'The foundry kept it? Then the last shard lies in the ash, waiting for a new master.',
+    done:'The last shard. Put it with the others. Listen. Do you hear that, beneath the floor? He knows. Of course he knows.',
+    hint:'Reach the portal while carrying the shard.'}
+  }},
+ 7:{name:'The Dusk Beneath the Keep',giver:'Warden Aldric',
+  open:'Six shards, one seal. It can only be remade down there, beside him. Whatever he tells you, remember what he became. I will hold the door.',
+  close:'So he told you. The bargain was mine. I offered myself to the dark, and he took my place. I sealed him with my own hands, then let the town curse his name. Thank you for letting him rest. I never could.',
+  steps:{
+   knight:{title:'Descend beneath the Keep',
+    desc:'Past the Keep\'s lowest door, the Dusk Knight waits in the dark, bound by a failing seal. The six shards can anchor it again, but he will not stand still for that. He will tear his anchors from the stone, and old foes will answer his call. Break the anchors. Then break him. No portal opens until he falls, and if you die down there, your pack stays with him. He may talk. Do not listen.',
+    obj:[{t:'Defeat the Dusk Knight',n:1},{t:'Walk out of the depths alive',n:1}],
+    prog:'You came back up? Then he still stands down there, and the seal cannot wait forever.',
+    done:'You climbed the stairs alone, and the Keep is quiet. The seal holds. Sit with me a moment. You have the look of someone who has been told a story.',
+    hint:'Hold each of the four shard anchors until it breaks while echoes of old foes pour in, then finish him. No portal opens until he falls.'}
+  }}
+};
+/* bounty flavor per bounty type; placeholders: {map} map name without "The", {area} area name, {beast} marked beast (lowercase), {n} count */
+const QBW={
+ guide:[
+  {who:'Hedda the shepherd',text:'My boy Tobin went after a strayed ewe and never came home. Someone saw a lantern in the {area} of the {map}. If that is him, bring him to the portal. I will not lose another one to the dark.'},
+  {who:'Captain Rook of the watch',text:'One of my scouts sent up a flare from the {area} in the {map}, then nothing. She knows the risks. Find her, walk her out, and I will put your name in the watch book. That is worth more than it sounds.'},
+  {who:'Sister Maud of the infirmary',text:'A pilgrim wandered into the {map} to pray at an old shrine. Faith is lovely until it gets you eaten. Find him in the {area} and lead him to the portal. Gently. He has a bad knee.'},
+  {who:'Pell, a nervous merchant',text:'My partner took a shortcut through the {map}. Our wagon is in pieces, and he is somewhere in the {area}, holding a lantern and, knowing him, the ledger. Bring him back. The ledger too, if it is no trouble.'},
+  {who:'Old Wyn the ferryman',text:'Lost a passenger. Not off my boat, mind. He paid for the crossing and walked straight into the {map}. Last I saw, his lantern was bobbing toward the {area}. Fetch him home, and I will row you free for a month.'}],
+ ward:[
+  {who:'Sister Maud of the infirmary',text:'The sick are dreaming of the {map}, every one of them the same dream. Plant this ward in the {area}, and the dreams may stop. Something there will not want it planted, so do not dawdle.'},
+  {who:'Brannoc the smith',text:'I forged a ward-spike from old chapel iron. Drive it into the ground in the {area} of the {map}. If it works, the beasts will keep their distance. If it does not, well, you have a sword.'},
+  {who:'Captain Rook of the watch',text:'The watch wants a ward standing in the {area} of the {map}, so we see the next raid coming before it reaches our walls. Plant it, then plant your feet. They tend to answer quickly.'},
+  {who:'Tamsin the gravedigger',text:'Bodies keep turning up in my graves that I never buried. They come from the {map}, I am sure of it. Put a ward in the {area}. Let the dead stay where they lie, and let them be someone else\'s dead.'}],
+ relic:[
+  {who:'Pell, a nervous merchant',text:'I dropped a satchel in the {area} of the {map} while running for my life. My life, I kept. The satchel holds every debt this town owes me, and a brute is sitting on it. Bring it back. Please.'},
+  {who:'Sister Maud of the infirmary',text:'Our herbalist fled the {map} without her satchel, and every remedy she owns is in it. Something big now guards the {area} where she dropped it. Get it out before the damp ruins everything inside.'},
+  {who:'Old Wyn the ferryman',text:'A courier\'s satchel washed up in the {area} of the {map}, full of sealed letters, and something stands guard over it. Folk who seal letters in times like these are hiding something. I want to know what.'},
+  {who:'Brannoc the smith',text:'My apprentice left his tool satchel in the {area} of the {map}. Good tools, better than him, frankly. Something with a grudge is camped beside it. Bring it back, and do not die with it, or it stays there for good.'}],
+ search:[
+  {who:'Captain Rook of the watch',text:'A deserter hid his orders somewhere in the {area} of the {map} before something caught him. Three likely spots, and only one holds the truth. Find it. I need to know who he was writing to.'},
+  {who:'Tamsin the gravedigger',text:'Someone has been robbing old graves and leaving notes. The last note pointed to the {area} in the {map}. Search the place. I want to know who is digging, and what they think they will find.'},
+  {who:'Old Wyn the ferryman',text:'A drowned man came downriver with a map in his fist, marked at the {area} of the {map}. Three crosses on it. One of them must mean something. Search them all, and let us see what he died for.'},
+  {who:'Hedda the shepherd',text:'My father hid something in the {area} of the {map} when he was young and never told anyone what. Three places, he said, and only one is real. He laughed when he said it. Search them for me.'}],
+ hold:[
+  {who:'Captain Rook of the watch',text:'The watch needs a foothold in the {area} of the {map}. Stand in the ring and hold it while they come. Once the watch has its foothold, you can run as fast as you like.'},
+  {who:'Brannoc the smith',text:'I need to know whether my new armor holds. Stand your ground in the {area} of the {map} while every brute in sight comes at you. If you live, I will call it a success. If not, I will make some changes.'},
+  {who:'Sister Maud of the infirmary',text:'The old rites say a circle held in the {area} of the {map} keeps the fever from the town for a season. I do not know if that is true. But I have run out of other ideas. Hold it.'},
+  {who:'Old Wyn the ferryman',text:'A ring of stones in the {area} of the {map} marks where my ferry landed, before the dark came. Stand inside it and hold. Something keeps trying to claim the place, and I would like it to stop.'}],
+ curse:[
+  {who:'Sister Maud of the infirmary',text:'A cursed relic came to the infirmary, and the curse has to go somewhere. Carry it into the {map} and come out alive, and it will break. Come out dead, and, well, it will have broken you instead.'},
+  {who:'Old Wyn the ferryman',text:'Some fool hexed my oars. The witch says the hex lifts if someone braves the {map} under its weight and walks out again. You look like someone. I would go myself, but I am old and I like living.'},
+  {who:'Captain Rook of the watch',text:'We caught a hexer near the walls. His curse is on the watch now, and someone has to carry it into the {map} and out again to lift it. Volunteers have been scarce. Shockingly.'},
+  {who:'Pell, a nervous merchant',text:'I bought a lucky charm. It was not lucky. Now someone has to carry its curse into the {map} and survive, or so the seller says. He has become very hard to find.'}],
+ hunt:[
+  {who:'Hedda the shepherd',text:'The {beast} that took my flock came back for the dog. I want it dead. Its tracks run deep into the {map}. Follow them, and do not stop until it stops breathing.'},
+  {who:'Captain Rook of the watch',text:'The {beast} marked on this card has been stalking the {map}, and it has a taste for my scouts now. Follow its tracks and end it before it learns to like our walls.'},
+  {who:'Brannoc the smith',text:'I want the hide of the {beast} that prowls the {map}. Not for armor. For the wall above my forge, so everyone who grumbles at my prices can see what I faced. Well. What you faced.'},
+  {who:'Tamsin the gravedigger',text:'Something has been digging up my graves at night. The tracks lead into the {map}, and the watch swears it is the {beast}. Follow them. Finish it. I am tired of burying people twice.'}],
+ duel:[
+  {who:'Captain Rook of the watch',text:'A champion in the {area} of the {map} has bested three of my best. I want it beaten, and beaten by the terms on this card. Meet them, and the watch will speak your name with respect. Mostly.'},
+  {who:'Brannoc the smith',text:'I made a blade I swear can fell the brute in the {area} of the {map}. Prove it, on my terms. If you cheat, I will know. Smiths always know.'},
+  {who:'Ilse of the Lantern tavern',text:'The whole tavern has a wager on whether anyone can take the elite in the {area} of the {map} under these terms. I put my money on you. Do not make me regret it.'},
+  {who:'Old Wyn the ferryman',text:'Forty years ago I fought the beast that rules the {area} of the {map}, or its grandfather. I lost. Meet the terms on the board and beat it, and maybe I can stop dreaming about that day.'}],
+ gob:[
+  {who:'Captain Rook of the watch',text:'Goblin raiders hit the east road again. Thin their numbers by {n}, wherever you find them. Every goblin you put down is one fewer at our gates.'},
+  {who:'Hedda the shepherd',text:'Goblins took three lambs and the shed door. Who steals a door? I want {n} of them gone. I do not care which {n}.'},
+  {who:'Pell, a nervous merchant',text:'Goblins robbed my caravan, then tried to sell me my own goods. Cut down {n} of the thieves. Any {n} will do. They all look guilty.'},
+  {who:'Brannoc the smith',text:'Goblins keep stealing scrap from behind my forge and hammering it into spears. Slay {n} of them, and I can stop being stabbed with my own work.'}],
+ wolf:[
+  {who:'Hedda the shepherd',text:'Wolves circle my pasture every night now. Hunt down {n} wolves or worse, wherever they roam. I would like my sheep to die of old age.'},
+  {who:'Captain Rook of the watch',text:'The beasts are bolder than they were. Bring down {n} of them, wolves or whatever else has teeth, and remind them who walks these roads.'},
+  {who:'Old Wyn the ferryman',text:'Something swims across my river at night, and it is not a fish. Hunt {n} beasts, wherever you find them. Odds are, one of them is the right one.'},
+  {who:'Sister Maud of the infirmary',text:'Half my patients this month came in with bite wounds. Thin the packs by {n}. It would be a kindness to everyone, the wolves perhaps excepted.'}],
+ el:[
+  {who:'Captain Rook of the watch',text:'Every warband has its champions, and those champions keep killing my scouts. Hunt down the elites the board asks for. Leaders fall, and the rest run.'},
+  {who:'Brannoc the smith',text:'Elites carry the best steel in the wilds, and most of it was stolen from my forge. Take it back from them, by force. The board has the count.'},
+  {who:'Tamsin the gravedigger',text:'The big ones always end up in my graveyard eventually. Speed things along. Defeat the elites on the board, and I will dig with a song in my heart.'},
+  {who:'Ilse of the Lantern tavern',text:'The tavern keeps a tally of champions felled, and your name is not on it yet. Defeat the elites the board asks for, and I will chalk it up myself.'}],
+ boss:[
+  {who:'Captain Rook of the watch',text:'The master of the {map} has grown bold. Put it down, and the whole region breathes easier for a season. The watch will drink to you. I will even pay for the first round.'},
+  {who:'Sister Maud of the infirmary',text:'Every raid out of the {map} fills my beds. Whatever rules there keeps sending its creatures our way. End it, and I may finally sleep through a night.'},
+  {who:'Pell, a nervous merchant',text:'Trade with the {map} died the day its master moved in. Kill the brute, and the roads open again. I will make sure the town knows who opened them. For a modest fee.'},
+  {who:'Old Wyn the ferryman',text:'I have outlived three masters of the {map}. Help me outlive a fourth. Go in, find the thing that rules it, and do not come back until one of you is finished.'}],
+ esc:[
+  {who:'Captain Rook of the watch',text:'I need eyes in the {map}. Go in, look around, and come back alive. Simple work. The coming-back-alive part is where most people struggle.'},
+  {who:'Hedda the shepherd',text:'My cousin went into the {map} and never came out. I just need to know that someone can. Go in, and walk back out to me. Please.'},
+  {who:'Old Wyn the ferryman',text:'The {map} has swallowed better raiders than you. No offense. Prove it can be walked out of, and I will tell the story on my ferry for years.'},
+  {who:'Brannoc the smith',text:'I made you new boots. I want to see them come back from the {map}, preferably with you still in them.'}],
+ chest:[
+  {who:'Pell, a nervous merchant',text:'There are fortunes rotting in chests all over the wilds. Open {n} of them and keep what you find. I just like knowing the money is moving again.'},
+  {who:'Tamsin the gravedigger',text:'The old families buried their wealth with their dead, then forgot both. Open {n} chests out there. I will not ask where they came from.'},
+  {who:'Brannoc the smith',text:'I need iron, cloth and whatever else the dead left lying about. Crack open {n} chests and see what turns up.'},
+  {who:'Ilse of the Lantern tavern',text:'My cellar is empty and my patrons are thirsty. Open {n} chests out in the wilds. Someone always hides a bottle at the bottom of one.'}],
+ runs:[
+  {who:'Captain Rook of the watch',text:'The watch needs raiders who keep coming back. Escape {n} raids alive, and I will believe you are one of them.'},
+  {who:'Sister Maud of the infirmary',text:'I am tired of stitching up people who do not come home. Survive {n} raids, start to finish, and show the young ones it can be done.'},
+  {who:'Old Wyn the ferryman',text:'My ferry has a wall of names: folk who crossed into the dark and came back. Return from {n} raids, and I will carve yours there myself.'},
+  {who:'Hedda the shepherd',text:'My mother said anyone who comes home from the dark {n} times is either lucky or wise. Either would suit me. Go and find out which you are.'}],
+ wave:[
+  {who:'Ilse of the Lantern tavern',text:'The Arena crowd wants blood, and the bookmakers want a name. Reach wave {n}, and the whole tavern drinks to you.'},
+  {who:'Captain Rook of the watch',text:'I send recruits into the Arena to learn. Most learn to run. Reach wave {n}, and show them what standing your ground looks like.'},
+  {who:'Brannoc the smith',text:'Nothing tests steel like the Arena. Reach wave {n} wearing my work, and I will raise my prices with a clear conscience.'},
+  {who:'Pell, a nervous merchant',text:'I have a modest wager that you can reach wave {n} in the Arena. Not that I would profit. I would simply be proven right. And paid.'}]
+};
+
+/* ---------- Quest window, quest journal, objective tracker and step popups (WoW-style) ----------
+   Text comes from QW/BW (questtext.js) and falls back to MQTXT. Wraps keepPanel, mqJournal, mqLine, mqHud, mqDone, quests, qClaim, openPanel, shutPanel at runtime. */
+const qwC=ch=>(typeof QW=='object'&&QW&&QW[ch])||null,qwS=(ch,id)=>qwC(ch)?.steps?.[id]||null;
+const qwSteps=ch=>ch==7?['knight']:MQ[ch-1]?.steps||[];
+const qwName=ch=>qwC(ch)?.name||(ch==7?'The Dusk Beneath the Keep':MQ[ch-1]?.name||'');
+const qwGiv=ch=>qwC(ch)?.giver||'Warden Aldric';
+const qwBoss=ch=>ch==7?'the Dusk Knight':(MAPS[MQ[ch-1]?.map]?.boss?.[0]||'the boss');
+/* one step's text: QW first, MQTXT as the fallback */
+/* the old one-line clue is shown only if the description doesn't already carry it */
+const qwHas=(d,c)=>{const w=x=>(x||'').toLowerCase().replace(/[^a-z ]/g,'').split(/\s+/).filter(t=>t.length>3),C=w(c),D=new Set(w(d));return C.length>0&&C.filter(t=>D.has(t)).length/C.length>=.6};
+function qwT(ch,id){const q=qwS(ch,id)||{},m=MQTXT[ch]?.[id]||{};return{title:q.title||m.title||(ch==7?'Remake the seal':''),desc:q.desc||'',clue:m.clue||'',hint:q.hint||m.hint||'',done:q.done||m.done||'',prog:q.prog||'',obj:Array.isArray(q.obj)&&q.obj.length?q.obj:null}}
+/* where a step stands: done, now (the active step) or todo */
+function qwState(ch,id){const q=S?.mq;if(!q)return'todo';if(ch==7)return q.got.fin?'done':'todo';const i=qwSteps(ch).indexOf(id);if(q.got['c'+ch]||q.turn==ch||q.ch>ch)return'done';if(q.ch==ch&&q.acc==ch)return i<q.st?'done':i==q.st?'now':'todo';return'todo'}
+const qwFin=()=>!!G?.fin&&mode!='home';
+/* what each step really counts, read from the raid in progress (counts reset each raid, like the mechanics do) */
+function qwSrc(ch,id){const live=!!S?.mq&&S.mq.ch==ch&&mqHere()===id,g=live?G:null,lm=k=>g?.lm?.find(l=>l.k==k),one=(t,c)=>({t,n:1,c:c?1:0}),
+  hold=(t,n,full)=>({t,n,u:'s',c:full?n:g?Math.floor(Math.min(n,g.mqH?.t||0)):0}),cnt=(t,n,c)=>({t,n,c:Math.min(n,c||0)}),B='Defeat '+qwBoss(ch),
+  BELLS=typeof MQBELLS!='undefined'?MQBELLS:['bellc','bellv','bellr'];
+  switch(ch+':'+id){
+   case'1:plans':return[one('Search the command tent')];
+   case'1:banner':return[one('Take the banner from '+qwBoss(1))];
+   case'1:cleanse':return[hold('Hold the ruined hearth',30)];
+   case'2:lore':return[one('Read the carvings in the Old crypt')];
+   case'2:key':return[one('Search the broken hearth in the Ruined keep')];
+   case'2:break':return[one('Lure '+qwBoss(2)+' into the iron door',g?.foes?.some(f=>f.k=='ogre'&&f.mqCrack)),one(B)];
+   case'3:pines':return[cnt('Leave raw meat at the marked pines',3,['pine1','pine2','pine3'].filter(k=>lm(k)?.done).length)];
+   case'3:alpha':return[one('Slay the Dire Alpha')];
+   case'3:mother':return[hold('Hold the fang in the Bone pit',40,g?.mqCalled),one(B)];
+   case'4:graves':return[cnt('Read the gravestones in the Hollow chapel',3,['grave1','grave2','grave3'].filter(k=>lm(k)?.done).length)];
+   case'4:totems':{const W=g?.m4;return[cnt('Break the totems in burial order',W?.tots?.length||3,W?.n)]}
+   case'4:crown':return[one(B)];
+   case'4:rest':return[hold('Hold the crown at the oldest grave',45)];
+   case'5:bells':return[cnt('Find the drowned bells',3,BELLS.filter(k=>lm(k)?.found).length)];
+   case'5:ring':return[cnt('Ring the bells in the right order',3,g?.mqSeq?.length)];
+   case'5:shrine':return[hold('Hold the altar of the Weeping shrine',40,g?.mqHeld),one(B)];
+   case'6:coolant':return[cnt('Take coolant flasks from the steam vents',3,g?.mqGot6)];
+   case'6:core':return[one(B)];
+   case'6:quench':return[hold('Hold the core in the quench pool',45)];
+   case'7:knight':{const f=qwFin()?G:null;return[one('Defeat the Dusk Knight',f?.finWon),one('Walk out of the depths alive'),{...cnt('Break the four shard anchors',4,f?.anc?f.anc.filter(a=>a.done).length:0),pre:1}]}}
+  if(id=='escape')return[one('Reach the portal with the shard')];
+  return[one(qwT(ch,id).title||'Complete the task')]}
+/* the objective list: QW wording, the game's numbers. Extra game objectives are added; extra QW objectives count as one */
+function mqObjs(ch,id){const src=qwSrc(ch,id),O=qwT(ch,id).obj||[],live=ch==7?qwFin():mqHere()===id,done=!live&&qwState(ch,id)=='done',out=[];
+  for(let i=0;i<Math.max(src.length,O.length);i++){const s=src[i],o=O[i],n=s?s.n:Math.max(1,Math.round(+o.n)||1),c=done?n:s?s.c:0;const e={t:String(o?.t||s.t),c:Math.min(n,c),n,u:s?.u||'',ok:c>=n};if(!o&&s?.pre)out.unshift(e);else out.push(e)}return out}
+/* [current, total] for a step's main count */
+function mqProg(ch,id){const o=mqObjs(ch,id)[0];return o?[o.c,o.n]:[qwState(ch,id)=='done'?1:0,1]}
+const qwCnt=o=>o.n>1||o.u?` <em>(${o.c}/${o.n}${o.u?' '+o.u:''})</em>`:'';
+const qwLi=o=>`<li class="${o.ok?'ok':''}"><i role="img" aria-label="${o.ok?'Done':'Not done'}"></i><span>${esc(o.t)}${qwCnt(o)}</span></li>`;
+const qwObjs=l=>`<ul class="qwo">${l.map(qwLi).join('')}</ul>`;
+const qwSec=(h,body)=>body?`<section class="qws"><h4>${h}</h4>${body}</section>`:'';
+const qwP=a=>a.filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('');
+/* ---------- reward icons ---------- */
+const QWI=(()=>{const S0='stroke="#17100c" stroke-width="1.5"',v=b=>`<svg viewBox="0 0 24 24" aria-hidden="true">${b}</svg>`;return{
+ tal:v(`<circle cx="12" cy="12" r="9.5" fill="#33243f" ${S0}/><path d="M12 4.5l2.1 4.8 5.2.5-3.9 3.4 1.2 5.1L12 15.6l-4.6 2.7 1.2-5.1-3.9-3.4 5.2-.5z" fill="#d9c2ff"/>`),
+ banner:v(`<path d="M5 2h2.4v20H5z" fill="#7a5634" ${S0}/><path d="M7.4 3.5H20l-3.4 4.2L20 12H7.4z" fill="#b8322a" ${S0}/><path d="M11 6.5h4v2.5h-4z" fill="#e8c070"/>`),
+ key:v(`<circle cx="7" cy="12" r="4.6" fill="none" stroke="#17100c" stroke-width="4.4"/><circle cx="7" cy="12" r="4.6" fill="none" stroke="#c9a35c" stroke-width="2.2"/><path d="M11.5 10.8H22v2.6h-2v3.2h-2.6v-3.2h-1.6v2.2h-2.4v-2.2h-1.9z" fill="#c9a35c" ${S0}/>`),
+ fang:v(`<circle cx="12" cy="12" r="10" fill="#8fd0ff" opacity=".22"/><path d="M8.5 2.5c6.5 0 9.5 3 8.5 8.5-.8 5-3.5 9-6 11.5-1.3-4.6-3.6-9-3.6-14.2 0-3 .2-4.7 1.1-5.8z" fill="#ece6d6" ${S0}/>`),
+ bell:v(`<path d="M12 3.5c-4 0-6 3.1-6 7.2v4.6l-2.2 3.2h16.4L18 15.3v-4.6c0-4.1-2-7.2-6-7.2z" fill="#8a6230" ${S0}/><path d="M9 6.5c-1 1-1.4 2.5-1.4 4v4" fill="none" stroke="#c99a52" stroke-width="1.6"/><circle cx="12" cy="20.5" r="2" fill="#c99a52" ${S0}/>`),
+ title:v(`<path d="M5 4h12.5A2.5 2.5 0 0 1 20 6.5V21H7.5A2.5 2.5 0 0 1 5 18.5z" fill="#e8d8b0" ${S0}/><path d="M8.5 9h8M8.5 12.5h8M8.5 16h5" stroke="#8a6a3a" stroke-width="1.5"/><circle cx="17" cy="18" r="2.6" fill="#b8322a" ${S0}/>`),
+ gear:v(`<path d="M19.5 2.5l2 2-11.5 11.5-2-2z" fill="#cfd8dc" ${S0}/><path d="M5 13l6 6-1.8 1-1.3-1.3-2.5 2.5L3.2 19l2.5-2.5L4.4 15.2z" fill="#8a6038" ${S0}/>`),
+ relic:v(`<path d="M12 2l7 10-7 10-7-10z" fill="#4a3a5a" ${S0}/><path d="M12 6l4 6-4 6-4-6z" fill="#e8c070"/>`)}})();
+const qwIco=k=>ITEM[k]?svg(k):QWI.relic;
+/* one line of MQREW ("The Barrow Crown: once per raid ...") as an icon, a name and what it does */
+function qwRewLi(s){s=String(s);let ic=QWI.relic,tier='';const it=k=>{if(ITEM[k]){ic=svg(k);tier=' t'+ITEM[k][2]}};
+  if(/\bXP$/.test(s))ic=QI.x;else if(/gold$/.test(s))ic=QI.g;else if(/talent point/i.test(s))ic=QWI.tal;else if(/Legendary shard/i.test(s))it('shard');else if(/Barrow Crown/.test(s))it('crown4');else if(/Shard of the Seal/.test(s))it('seal');
+  else if(/Dusk-forged/.test(s)){ic=QWI.gear;if(typeof duskK=='function')it(duskK())}else if(/Standard/.test(s))ic=QWI.banner;else if(/Key\b/.test(s))ic=QWI.key;else if(/Fang\b/.test(s))ic=QWI.fang;else if(/Bell\b/.test(s))ic=QWI.bell;else if(/title/i.test(s))ic=QWI.title;
+  const i=s.indexOf(': '),nm=i>0?s.slice(0,i):s,d=i>0?s.slice(i+2):'';return`<li>${ic}<span><b class="${tier.trim()}">${esc(nm)}</b>${d?`<small>${esc(d.charAt(0).toUpperCase()+d.slice(1))}</small>`:''}</span></li>`}
+/* the Rewards section: how: 'step' (this step's XP and the chapter's), 'hand' (chapter only), 'got' (just received) */
+function qwRew(ch,how){const r=MQREW[ch]||[],sx=ch<7?MQXP[ch-1]?.[0]:0;let h='';
+  if(how=='step'&&sx)h+=`<p class="qwl">For this step</p><ul class="qwr"><li>${QI.x}<span><b>${num(sx)} XP</b></span></li></ul>`;
+  if(ch==7&&S.mq?.got?.fin&&how!='got')h+=`<p class="qwl">Each time you remake the seal</p><ul class="qwr"><li>${QI.x}<span><b>1,500 XP</b></span></li></ul>`;
+  else if(r.length)h+=`<p class="qwl">${how=='got'?'You receive':ch==7?'When the seal is remade':'When you hand over the shard'}</p><ul class="qwr">${r.map(qwRewLi).join('')}</ul>`;
+  return qwSec('Rewards',h)}
+/* the quest header: chapter, map, title with chain position, and the step */
+function qwHead(ch,o={}){const st=qwSteps(ch),i=o.id?st.indexOf(o.id):-1,m=ch==7?'The Depths of the Keep':MAPS[MQ[ch-1]?.map]?.name||'';
+  return`<div class="mqc qwhead"><small>${ch==7?'Finale':`Chapter ${ch} of ${MQ.length}`}${m?' · '+esc(m):''}</small><b>${esc(o.title||qwName(ch)+(i>=0&&st.length>1?` (${i+1}/${st.length})`:''))}</b>${o.sub?`<p class="qwsub">${esc(o.sub)}</p>`:''}</div>`}
+/* extra notes other chapters add to the old card (the chapter 4 verses), kept in the description */
+function qwExtras(n){try{const d=document.createElement('div');d.innerHTML=mqCard(n);return[...d.querySelectorAll('.mqverse')].map(e=>e.outerHTML).join('')}catch(e){return''}}
+const QWHI=['','Sit a moment and hear me out. The town says you come back from places others do not.','You came back. Good. There is more, and it is worse.','The Hollow has a story, and you need to hear it before you go.','I hope you have a strong stomach. This one is about the dead.','Listen. Do you hear bells? No. Nor should you. Not anymore.','One more shard, the hardest of them. Hear me first.'];
+/* the body of the quest window for the main quest, shared by the Keep and the journal. old: text the older code wrote (speech, finale card) */
+function qwMain(n,old,where){const q=S.mq,keep=where=='keep';let say=old.say,h='',btn='';
+  if(n.state=='step'){const ch=n.ch.ch,id=n.id,T=qwT(ch,id),hint=q.tries>=3&&T.hint;say=T.prog||old.say;
+    h=qwHead(ch,{id,sub:T.title})+qwSec('Description',qwP([T.desc])+(T.clue&&!qwHas(T.desc,T.clue)?`<p class="mqclue">“${esc(T.clue)}”</p>`:'')+qwExtras(n)+(hint?`<p class="mqhint"><em>${esc(qwGiv(ch).replace(/^Warden /,''))} adds:</em> ${esc(T.hint)}</p>`:''))+qwSec('Objectives',qwObjs(mqObjs(ch,id)))+qwRew(ch,'step')}
+  else if(n.state=='offer'){const ch=n.ch.ch,C=qwC(ch),f=qwSteps(ch)[0],T=qwT(ch,f);say=C?.open?(QWHI[ch]||old.say):QWHI[ch]||'I have work for you, if you will take it.';
+    h=qwHead(ch,{sub:keep?'A new quest':'Speak with Warden Aldric at the Keep to begin'})+qwSec('Description',qwP(C?.open?[C.open,T.desc]:[MQTXT[ch]?._intro||T.desc]))+qwSec('Objectives',qwObjs(mqObjs(ch,f)))+qwRew(ch,'step');
+    if(keep)btn='<button type="button" class="gold" data-mqacc="1">Accept</button>'}
+  else if(n.state=='turn'){const ch=n.ch.ch,C=qwC(ch);
+    h=qwHead(ch,{sub:keep?'Quest complete':'Return the shard to Warden Aldric'})+qwSec('Description',qwP([keep?(C?.close||qwT(ch,'escape').done):'The shard is safe with you. Bring it to the Keep.']))+qwSec('Objectives',qwObjs(qwSteps(ch).map(id=>({t:qwT(ch,id).title,c:1,n:1,ok:1}))))+qwRew(ch,'hand');
+    if(keep)btn='<button type="button" class="gold" data-mqturn="1">Hand over the shard</button>'}
+  else if(n.state=='locked'){const ch=n.ch.ch;h=qwHead(ch,{sub:'Reach level '+n.need})+qwSec('Description',qwP([`${MAPS[n.ch.map].name} opens at level ${n.need}. Come back when you are ready.`]))+qwRew(ch,'step')}
+  else if(n.state=='final'){const C=qwC(7),T=qwT(7,'knight'),op=C?.open||old.clue;h=qwHead(7,{title:'Descend beneath the Keep',sub:T.title!='Descend beneath the Keep'?T.title:'The last chapter'})+qwSec('Description',qwP([op&&(!keep||op.trim()!=say.trim())?op:'',T.desc])+(old.hint&&!T.desc?`<p class="mqhint">${esc(old.hint)}</p>`:''))+qwSec('Objectives',qwObjs(mqObjs(7,'knight')))+qwRew(7,'hand');btn=old.fin}
+  else if(n.state=='done'&&q.got.fin){const C=qwC(7);h=qwHead(7,{title:old.title||'Sealbreaker',sub:'Quest complete'})+qwSec('Description',qwP([C?.close,old.clue].filter(x=>!keep||x&&x.trim()!=say.trim())))+qwSec('Objectives',qwObjs(mqObjs(7,'knight')))+qwRew(7,'hand');btn=old.fin}
+  else h=`<div class="mqc qwhead"><small>The Dusk Beneath the Keep</small><b>${esc(old.title||'The story continues soon')}</b>${old.clue?`<p class="qwsub">${esc(old.clue)}</p>`:''}</div>`;
+  return{say,h,btn}}
+/* read what the older keepPanel/mqJournal chain wrote, so their text patches (story pass, finale, pages) still show */
+function qwOld(b){const g=s=>b.querySelector(s),c=g('.mqc');let stat='';for(const e of b.querySelectorAll('h3.mqh3'))if(/statue/i.test(e.textContent))stat=e.outerHTML+(e.nextElementSibling?.outerHTML||'');
+  return{say:g('.say p')?.textContent||'',fin:g('[data-fin]')?.outerHTML||'',title:c?.querySelector('b')?.textContent||'',clue:c?.querySelector('.mqclue')?.textContent||'',hint:c?.querySelector('.mqhint')?.textContent||'',pages:[...b.querySelectorAll('.mqpage')].map(e=>e.outerHTML).join(''),stat}}
+const qwAld=(who,say)=>`<div class="ald qwgiver"><canvas id="aldc" width="180" height="220" aria-hidden="true"></canvas><div class="say"><b>${esc(who)}</b><p>${esc(say)}</p></div></div>`;
+const qwBtns=b=>b?`<div class="qwbtns">${b}</div>`:'';
+/* ---------- the Keep ---------- */
+function qwKeep(){const b=$('pbody');if(!b||!S?.mq)return;const old=qwOld(b);let html;
+  if(mqLast){const ch=mqLast;$('toast').hidden=true;html=qwAld(qwGiv(ch),old.say)+qwHead(ch,{sub:'Chapter complete'})+qwRew(ch,'got')+old.pages+qwBtns('<button type="button" class="gold" data-mqnext="1">Continue</button>')}
+  else{const n=mqNow(),m=qwMain(n,old,'keep'),ch=n.ch?.ch||7;html=qwAld(qwGiv(ch),m.say)+m.h+qwBtns(m.btn)+old.stat}
+  b.innerHTML=html;aldricDraw($('aldc'))}
+{const kp0=keepPanel;keepPanel=function(){kp0();try{qwKeep()}catch(e){console.error(e)}}}
+/* ---------- the quest journal: the current quest, the story so far, bounties, torn pages ---------- */
+function qwStory(){const q=S.mq,rows=[],stl=ch=>qwSteps(ch).filter(id=>qwState(ch,id)=='done').map(id=>{const T=qwT(ch,id);return`<li><b>${esc(T.title)}</b>${T.done?`<span>${esc(T.done)}</span>`:''}</li>`}).join('');
+  for(const c of MQ){const ch=c.ch,got=q.got['c'+ch],cur=!got&&(q.turn==ch||q.ch==ch&&q.acc==ch);if(!got&&!cur)continue;const li=stl(ch),close=qwC(ch)?.close||MQTXT[ch]?._end;
+    rows.push(got?`<details class="qwch"><summary><span>Chapter ${ch}: ${esc(qwName(ch))}</span><i>Complete</i></summary>${li?`<ol class="qwst">${li}</ol>`:''}${close?`<p class="qwclose">“${esc(close)}”</p>`:''}</details>`
+      :`<div class="qwch qwnow"><p class="qwcht">Chapter ${ch}: ${esc(qwName(ch))}</p>${li?`<ol class="qwst">${li}</ol>`:'<p class="mqnote">Nothing yet. Your first step is above.</p>'}</div>`)}
+  if(q.got.fin){const T=qwT(7,'knight'),close=qwC(7)?.close;rows.push(`<details class="qwch"><summary><span>Finale: ${esc(qwName(7))}</span><i>Complete</i></summary><ol class="qwst"><li><b>${esc(T.title)}</b>${T.done?`<span>${esc(T.done)}</span>`:''}</li></ol>${close?`<p class="qwclose">“${esc(close)}”</p>`:''}</details>`)}
+  return rows.length?`<h3 class="mqh3">The story so far</h3><div class="qwstory">${rows.join('')}</div>`:''}
+function qwJobs(){const l=(S.qs||[]).filter(q=>q&&QT[q.t]);if(!l.length)return'';return`<h3 class="mqh3">Bounties</h3>${qwObjs(l.map(q=>({t:(bNew(q)?bText(q):qText(q))+(MAPS[q.m]?' · '+bMapN(q):''),c:q.c,n:q.n,ok:qDone(q)})))}`}
+function qwLog(){const b=$('pbody');if(!b||!S?.mq)return;const old=qwOld(b),notes=[...b.querySelectorAll('p.lead.mqnote')],opt=notes.filter(e=>/optional/i.test(e.textContent)).map(e=>e.outerHTML).join(''),rest=notes.filter(e=>!/optional/i.test(e.textContent)).map(e=>e.outerHTML).join('');
+  let pages='';const h=[...b.querySelectorAll('h3.mqh3')].find(e=>/^Torn pages/.test(e.textContent));for(let e=h;e;e=e.nextElementSibling)pages+=e.outerHTML;
+  const n=mqNow(),m=qwMain(n,old,'log');b.innerHTML=opt+`<div class="qwcard">${m.h}${rest}</div>`+qwStory()+qwJobs()+pages}
+{const j0=mqJournal;mqJournal=function(){j0();try{qwLog()}catch(e){console.error(e)}}}
+/* ---------- the in-raid tracker (#mqo) ---------- */
+function qwTrack(){if(!S?.mq||!G||!['play','pause','bag'].includes(mode))return'';let ch=S.mq.ch,id;if(G.fin){ch=7;id='knight'}else if(!(id=mqHere()))return'';
+  const T=qwT(ch,id),st=qwSteps(ch),i=st.indexOf(id),it=!G.fin&&G.mqi&&MQITEM[G.mqi];
+  return`<p class="qth"><b>${esc(qwName(ch)||T.title)}</b>${st.length>1?`<small>${i+1}/${st.length}</small>`:''}</p>${qwObjs(mqObjs(ch,id))}${it?`<p class="qti">${esc(it)}</p>`:''}`}
+mqLine=function(){const e=$('mqo');if(!e)return;const h=qwTrack();e.hidden=!h;if(h&&e._qw!==h){e.innerHTML=h;e._qw=h}};
+/* #mqo and the bounty line (#bjo, created after #mqo by bHud) share one box, so landscape can move them together */
+{const e=$('mqo');if(e&&!$('qwtrk')){const w=document.createElement('div');w.id='qwtrk';e.before(w);w.append(e);const j=$('bjo');if(j)w.append(j)}}
+{const e=$('mqo');if(e){e.setAttribute('role','button');e.tabIndex=-1;e.setAttribute('aria-label','Quest tracker: open the quest journal')}}
+{const h0=mqHud;mqHud=function(){h0();try{mqLine()}catch(e){}}}
+document.addEventListener('click',e=>{if(!e.target.closest?.('#mqo,#bjo')||!G||mode!='play'&&mode!='pause')return;if(mode=='play')pause();openPanel('mqj')});
+/* ---------- "Objective complete" popup ---------- */
+let qwPopT=0;
+function qwPop(kind,title,text,sub,ms=2800){let e=$('qwpop');if(!e){e=document.createElement('div');e.id='qwpop';e.setAttribute('role','status');e.setAttribute('aria-live','polite');document.body.append(e)}
+  e.className='';e.innerHTML=`<small>${esc(kind)}</small><b>${esc(title)}</b>${text?`<p>${esc(text)}</p>`:''}${sub?`<em>${esc(sub)}</em>`:''}`;void e.offsetWidth;e.className='on'+(/^Chapter/.test(kind)?' big':'');
+  clearTimeout(qwPopT);qwPopT=setTimeout(()=>{e.className='off'},ms)}
+{const d0=mqDone;mqDone=function(id){const ch=S.mq?.ch,live=mode=='play',r=d0(id);if(r)try{mqLine();if(live){const T=qwT(ch,id);$('toast').hidden=true;
+  if(S.mq.turn==ch)qwPop('Chapter complete',qwName(ch),T.done,'Return to Warden Aldric at the Keep',3800);else{const nx=qwT(ch,qwSteps(ch)[S.mq.st]);qwPop('Objective complete',T.title,T.done,nx.title?'Next: '+nx.title:'')}}}catch(e){console.error(e)}return r}}
+/* ---------- bounties: the same window for a job on the board ---------- */
+let qwSel=null;
+function qwHash(q){const s=[q.t,q.m,q.a,q.x,q.v,q.n,q.r,q.it].join('|');let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+/* the giver: picked from QBW (BW in questtext.js) by the job's own details, so it stays the same every time you open it */
+function qwGiver(q){const W=typeof QBW=='object'&&QBW||{},tag=BT[q.t]?.[0]?.toLowerCase(),L=W[q.t]||W[tag]||W[{guide:'escort',relic:'retrieve',duel:'challenge',curse:'cursed'}[q.t]];
+  const g=Array.isArray(L)&&L.length?L[qwHash(q)%L.length]:null,M=MAPS[q.m],map=M?M.name.replace(/^The /,''):'wild places';
+  const fill=s=>String(s||'').replace(/\{map\}/g,map).replace(/\{area\}/g,q.a||map).replace(/\{beast\}/g,M?bBeast(q):'beast').replace(/\{n\}/g,q.n);
+  return g?{who:g.who||'A townsperson',text:fill(g.text)}:{who:'The bounty board',text:bNew(q)?bHow(q):qText(q)+'.'}}
+/* a hooded townsperson, coloured by the job */
+function qwFace(h){const C=[['#5e4a3a','#3a2c22'],['#3f5a4a','#24342a'],['#5a3a4a','#34222c'],['#4a4a62','#2a2a3a'],['#6a5232','#3c2e1c']][h%5],sk=['#d9b08a','#c9956e','#a8775a','#e2c29b'][(h>>3)%4];
+  return`<svg viewBox="0 0 64 76" aria-hidden="true"><rect width="64" height="76" fill="#1a130f"/><path d="M6 76c2-18 12-26 26-26s24 8 26 26z" fill="${C[0]}" stroke="#17100c" stroke-width="2"/><path d="M14 40c0-18 8-28 18-28s18 10 18 28l-4 10H18z" fill="${C[1]}" stroke="#17100c" stroke-width="2"/><ellipse cx="32" cy="38" rx="10" ry="12" fill="${sk}" stroke="#17100c" stroke-width="2"/><path d="M27 37h3M34 37h3" stroke="#17100c" stroke-width="2.2" stroke-linecap="round"/><path d="M14 40c2-16 9-24 18-24s16 8 18 24c-4-9-10-14-18-14s-14 5-18 14z" fill="${C[0]}" stroke="#17100c" stroke-width="2"/></svg>`}
+function qwBIco(q){if(q.it=='kit')return qwIco('bandage');if(q.it=='gear')return QWI.gear;const M=bMap(q),P=(q.a&&M.pool?.[q.a])||Object.values(M.pool||{}).flat(),k=P.find(k=>ITEM[k]);return k?svg(k):QWI.relic}
+function qwBounty(i){const q=S.qs[i],d=qDone(q),nw=bNew(q),g=qwGiver(q),M=MAPS[q.m],tag=nw?BT[q.t][0]:(QTAG[q.t]||'Job'),where=[q.m&&M?bMapN(q):q.t=='wave'?'Onslaught':'Any map',q.a].filter(Boolean).join(' · ');
+  const objs=nw?[{t:bText(q),c:d?1:0,n:1,ok:d},...(q.t=='curse'?[]:[{t:'Escape alive',c:d?1:0,n:1,ok:d}])]:[{t:qText(q),c:q.c,n:q.n,ok:d}];
+  const rule=d?'Done. Claim your reward.':nw?bHow(q)+' This job counts only if you escape alive.':q.t=='gob'||q.t=='wolf'||q.t=='el'||q.t=='chest'?'This job counts even if you fall.':'This job counts when you escape alive.';
+  const IT={kit:['Supplies','Bandages and healing potions'],mat:['Materials','Gathered in '+(M?M.name.replace(/^The /,'the '):'the wild places')],gear:['Materials and gear','A 40% chance of rare gear as well']}[q.it];
+  const rew=`<ul class="qwr"><li>${QI[q.r]}<span><b>${q.r=='g'?num(q.v)+' gold':num(q.v)+' XP'}</b></span></li>${IT?`<li>${qwBIco(q)}<span><b>${IT[0]}</b><small>${esc(IT[1])}</small></span></li>`:''}</ul>`;
+  $('psub').textContent=tag+' · '+where;
+  $('pbody').innerHTML=`<div class="ald qwgiver qwbty"><div class="qwface">${qwFace(qwHash(q))}</div><div class="say"><b>${esc(g.who)}</b><p class="qwwho">Posted a bounty</p></div></div>`
+   +`<div class="mqc qwhead"><small>${esc(tag)} · ${esc(where)}</small><b>${esc(nw?bText(q):qText(q))}</b></div>`
+   +qwSec('Description',qwP([g.text])+`<p class="mqhint qwrule">${esc(rule)}</p>`)+qwSec('Objectives',qwObjs(objs))+qwSec('Rewards',rew)
+   +qwBtns((d?`<button type="button" class="gold" data-qc="${i}">Claim</button>`:`<button type="button" class="qsw" data-qw="${i}"${S.qsw?' disabled':''}>${S.qsw?'Swap used this raid':'Swap'}</button>`)+'<button type="button" class="alt" data-qwback="1">Back to the board</button>')}
+{const q0=quests;quests=function(){q0();if(qwSel!=null&&S.qs?.[qwSel])return qwBounty(qwSel);qwSel=null;
+  $('pbody').querySelectorAll('.qrow:not(.qwait)').forEach((r,i)=>{r.dataset.qi=i;const t=r.querySelector(':scope>div');if(t){t.tabIndex=0;t.setAttribute('role','button');t.setAttribute('aria-label','Open this job: '+t.querySelector('b')?.textContent)}})}}
+{const c0=qClaim;qClaim=function(i){const r=c0(i);qwSel=null;return r}}
+const qwPopOff=()=>{const e=$('qwpop');if(e){clearTimeout(qwPopT);e.className=''}};
+{const o0=openPanel;openPanel=function(k){qwSel=null;qwPopOff();return o0(k)}}
+{const g0=goHome;goHome=function(...a){qwPopOff();return g0(...a)}}
+{const s0=shutPanel;shutPanel=function(){qwSel=null;return s0()}}
+const qwOpenJob=e=>{if(openP!='quest')return;if(e.target.closest('[data-qwback]')){qwSel=null;return}const r=e.target.closest('.qrow[data-qi]');if(!r||e.target.closest('button'))return;qwSel=+r.dataset.qi;panel();$('pbody').scrollTop=0;$('pbody').querySelector('.qwbtns button')?.focus({preventScroll:true})};
+$('pbody').addEventListener('click',qwOpenJob);
+$('pbody').addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.matches?.('.qrow[data-qi]>div')){e.preventDefault();qwOpenJob(e)}});
+
 /* ---------- Drawing helpers ---------- */
 setMap(MAPS[S.map]?.need<=S.lvl?S.map:'camp');const cam={x:START.x,y:START.y},INK='#17110f',night=document.createElement('canvas'),nc=night.getContext('2d'),NS=.25;let vw=1,vh=1,Z=1,ZB=1,D=1,zoom=1,edge=null;
 let dDrop=0,fpsW=[],fpsT=0,dLast=0;const dTop=()=>Math.min(devicePixelRatio||1,[1,1.5,2][typeof gfx=='number'?gfx:2]);function size(){const D0=dTop();D=Math.max(Math.min(D0,1),D0-dDrop);vw=cv.clientWidth;vh=cv.clientHeight;cv.width=vw*D;cv.height=vh*D;night.width=Math.ceil(vw*NS);night.height=Math.ceil(vh*NS);ZB=Math.sqrt(vw*vh/(470*810));edge=c.createRadialGradient(vw/2,vh/2,Math.min(vw,vh)*.45,vw/2,vh/2,Math.hypot(vw,vh)*.56);edge.addColorStop(0,'#05060c00');edge.addColorStop(1,'#05060cb0')}
