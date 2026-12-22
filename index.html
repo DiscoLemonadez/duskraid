@@ -1323,7 +1323,7 @@ function frontHero(cls,w,lk,t,opt={}){lk={...lkClean({},cls),...(lk||{})};const 
   oval(0,2,50,11,'#00000066');
   c.save();c.translate(0,br*.5);
   // cloak behind
-  if(cls!='mage'||lk.cloak){poly(cape,2.4,-32*bx,-150,32*bx,-150,44*bx+sw*.4,-26,28*bx+sw,-20,0,-24,-28*bx+sw,-20,-44*bx+sw*.4,-26)}
+  if(cls!='mage'||lk.cloak){poly(cape,2.4,-32*bx,-150,32*bx,-150,44*bx+sw*.4,-26,28*bx+sw,-20,0,-24,-28*bx+sw,-20,-44*bx+sw*.4,-26);fhHem([44*bx+sw*.4,-26,28*bx+sw,-20,0,-24,-28*bx+sw,-20,-44*bx+sw*.4,-26],'#00000060')}
   // rogue: crossbow on the back
   if(cls=='rogue'&&W0.weapon){c.save();c.translate(18*bx,-150);c.rotate(.5);box(-3,-26,6,52,2,icol(W0.weapon,0,'#5d4128'),2);box(-18,-24,36,5,2,icol(W0.weapon,1,'#8a8f98'),2);c.restore()}
   // legs and boots
@@ -1331,11 +1331,11 @@ function frontHero(cls,w,lk,t,opt={}){lk={...lkClean({},cls),...(lk||{})};const 
   else for(const s of [-1,1])box(s*10-8,-14,16,14,5,boots,2.2);
   c.save();c.scale(bx,1);
   // body
-  if(cls=='mage'){poly(c1,2.4,-24,-150,24,-150,34,-10,-34,-10);poly(c2,0,-4,-148,4,-148,6,-12,-6,-12);if(TRIM[lk.trim])poly(tr,0,-4,-148,4,-148,6,-12,-6,-12);
+  if(cls=='mage'){poly(c1,2.4,-24,-150,24,-150,34,-10,-34,-10);poly(c2,0,-4,-148,4,-148,6,-12,-6,-12);if(TRIM[lk.trim])poly(tr,0,-4,-148,4,-148,6,-12,-6,-12);fhTorso('mage',c1,tr);
     box(-26,-96,52,7,3,TRIM[lk.trim]?tr:c2,2);poly('#ffffff18',0,-22,-148,-12,-148,-26,-14,-32,-14);if(lk.em)emblem(lk.em,0,-124,9,tr)}
-  else if(cls=='warrior'){poly(c1,2.4,-28,-152,28,-152,24,-82,-24,-82);poly('#ffffff22',0,-24,-148,-10,-148,-12,-90,-20,-90);
+  else if(cls=='warrior'){poly(c1,2.4,-28,-152,28,-152,24,-82,-24,-82);fhTorso('warrior',c1,tr);poly('#ffffff22',0,-24,-148,-10,-148,-12,-90,-20,-90);
     poly(cape,1.6,-11,-136,11,-136,11,-62,0,-54,-11,-62);if(lk.em)emblem(lk.em,0,-112,8,tr);box(-27,-88,54,8,3,TRIM[lk.trim]?tr:'#4a3424',2);circ(0,-84,4,tr,1.5)}
-  else{poly(c1,2.4,-26,-150,26,-150,23,-80,-23,-80);c.strokeStyle=TRIM[lk.trim]?tr:c2;c.lineWidth=4;c.beginPath();c.moveTo(-20,-148);c.lineTo(18,-88);c.stroke();poly('#ffffff18',0,-22,-146,-10,-146,-12,-86,-19,-86);
+  else{poly(c1,2.4,-26,-150,26,-150,23,-80,-23,-80);fhTorso('rogue',c1,tr);c.strokeStyle=TRIM[lk.trim]?tr:c2;c.lineWidth=4;c.beginPath();c.moveTo(-20,-148);c.lineTo(18,-88);c.stroke();poly('#ffffff18',0,-22,-146,-10,-146,-12,-86,-19,-86);
     box(-25,-88,50,8,3,TRIM[lk.trim]?tr:'#2a1d17',2);box(-5,-89,10,10,2,tr,1.5);if(lk.em)emblem(lk.em,-10,-128,7,tr)}
   // shoulders and arms
   const sh=cls=='warrior'?(hueOf(W0.chest)?.[1]||c1):c1;for(const s of [-1,1]){const ax=s*31,hx=s*37;
@@ -1362,15 +1362,15 @@ function frontHero(cls,w,lk,t,opt={}){lk={...lkClean({},cls),...(lk||{})};const 
   // head
   c.translate(0,br*.3);const hy=-172;
   if(!showHelm&&(lk.hs==1||lk.hs==3))poly(hc,2,-18,hy-4,18,hy-4,22,hy+30,14,hy+40,-14,hy+40,-22,hy+30);
-  box(-6,hy+14,12,10,3,sk,2);
-  oval(0,hy,16,18,sk,0,2.2);for(const s of [-1,1])oval(s*16,hy+2,3.5,5,sk,0,1.8);
+  box(-6,hy+14,12,10,3,sk,2);fhCollar(cls,hy);
+  oval(0,hy,16,18,sk,0,2.2);for(const s of [-1,1])oval(s*16,hy+2,3.5,5,sk,0,1.8);fhStubble(lk,hy);
   // face details
   if(lk.mark==3)for(const [x,y] of [[-8,4],[-5,6],[-9,8],[8,4],[5,6],[9,8]])circ(x,hy+y,1,'#a8684a');
   if(lk.face==3){poly('#b8303f',0,-13,hy+1,-6,hy+2,-6,hy+5,-13,hy+5);poly('#b8303f',0,13,hy+1,6,hy+2,6,hy+5,13,hy+5)}
   if(lk.mark==2){c.strokeStyle='#2c5a8a';c.lineWidth=1.6;c.beginPath();c.arc(-9,hy+6,4,0,TAU*.7);c.stroke()}
+  if(lk.mark==1){c.strokeStyle='#8a3a30';c.lineWidth=1.6;c.beginPath();c.moveTo(-11,hy-10);c.lineTo(-3,hy+6);c.stroke()}
   for(const s of [-1,1]){if(!(lk.face==4&&s==1)){circ(s*6,hy-1,2.4,INK);circ(s*6+.6,hy-1.8,.8,'#fff')}c.strokeStyle=hc;c.lineWidth=2;c.beginPath();c.moveTo(s*3,hy-6);c.lineTo(s*10,hy-7);c.stroke()}
   if(lk.face==4){box(2,hy-4,9,6,2,'#17110f');c.strokeStyle='#17110f';c.lineWidth=1.4;c.beginPath();c.moveTo(-16,hy-8);c.lineTo(16,hy-2);c.stroke()}
-  if(lk.mark==1){c.strokeStyle='#8a3a30';c.lineWidth=1.6;c.beginPath();c.moveTo(-11,hy-10);c.lineTo(-3,hy+6);c.stroke()}
   c.strokeStyle='#00000055';c.lineWidth=1.6;c.beginPath();c.moveTo(0,hy);c.lineTo(-1.5,hy+5);c.stroke();
   if(lk.face==1)poly(hc,1.8,-13,hy+4,13,hy+4,10,hy+14,0,hy+19,-10,hy+14);
   else if(lk.face==2)poly(hc,1.8,-13,hy+4,13,hy+4,11,hy+22,0,hy+34,-11,hy+22);
@@ -1394,12 +1394,118 @@ function helmFront(cls,k,hy){const v=look(k),a=hueOf(k)?.[0]||icol(k,0,'#7b808c'
   else if(cls=='warrior'){c.beginPath();c.moveTo(-19,hy+4);c.lineTo(-19,hy-8);c.quadraticCurveTo(-18,hy-28,0,hy-28);c.quadraticCurveTo(18,hy-28,19,hy-8);c.lineTo(19,hy+4);c.lineTo(10,hy+4);c.lineTo(10,hy-6);c.lineTo(-10,hy-6);c.lineTo(-10,hy+4);c.closePath();done(a,2.4);box(-2.5,hy-8,5,14,1,b,1.6);box(-19,hy-12,38,5,2,b,1.6);poly('#ffffff30',0,-14,hy-20,-6,hy-25,-8,hy-14)}
   else{c.beginPath();c.moveTo(-21,hy+12);c.quadraticCurveTo(-24,hy-30,0,hy-32);c.quadraticCurveTo(24,hy-30,21,hy+12);c.lineTo(14,hy+4);c.quadraticCurveTo(14,hy-14,0,hy-14);c.quadraticCurveTo(-14,hy-14,-14,hy+4);c.closePath();done(a,2.4);c.strokeStyle=b;c.lineWidth=2;c.beginPath();c.moveTo(-16,hy-4);c.quadraticCurveTo(0,hy-22,16,hy-4);c.stroke()}}
 /* Paint the figure into a canvas element, fitted to its size. bust: head and shoulders only */
+/* ---------- Front-view portraits, firelit (engine helper) ----------
+   The game's own vector figure (frontHero: same shapes, proportions, faces and options), drawn once per character + gear
+   into a cached image with a darker firelit treatment:
+   - palette: every colour the figure uses goes through fhCol (a little darker and less saturated, crimson deeper,
+     golds towards brass), so each option stays recognisable and saves keep their choices;
+   - per-part cel shading: every filled shape gets its own darker right side, clipped to that shape (fhShade, from done);
+   - a warm torch rim along the left edges of the silhouette (one pixel pass on the cached image);
+   - rugged touches that respect the options: stubble only on bare chins, clipped to the face and drawn before beards,
+     masks, hair, hats and helms; the scar stays the Scar marking (drawn before the eye patch, hair and headgear);
+     a pelt collar with a brass clasp at the neck (rogue, warrior), stitches clipped to the torso, a frayed hem along
+     each class's cloak or robe edge, dents on the warrior's plate, rune stitching on the mage's robe.
+   Backgrounds: dark brick, a faint torch glow and a vignette (creator, Character tab, menu cards, class cards). */
+const FH={on:false,bb:null,cache:new Map,cc:new Map};
+function fhCol(v){if(typeof v!='string'||v[0]!='#')return v;let o=FH.cc.get(v);if(o)return o;const h=v.length<6?v.slice(1).split('').map(q=>q+q).join(''):v.slice(1),r=parseInt(h.slice(0,2),16)/255,g=parseInt(h.slice(2,4),16)/255,b=parseInt(h.slice(4,6),16)/255,al=h.length>=8?h.slice(6,8):'';
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let H=0,S=0,L=(mx+mn)/2;if(mx>mn){const d=mx-mn;S=L>.5?d/(2-mx-mn):d/(mx+mn);H=mx==r?(g-b)/d+(g<b?6:0):mx==g?(b-r)/d+2:(r-g)/d+4;H*=60}
+  if(L>.93||L<.1){FH.cc.set(v,v);return v}                       // whites (eye glints) and the ink outline stay
+  S*=.86;L*=.88;if((H<16||H>340)&&S>.35){L*=.9;S=Math.min(1,S*1.06)}else if(H>=34&&H<=58&&S>.3){S*=.82;L*=.9;H-=3}
+  const f=n=>{const k=(n+H/30)%12,a=S*Math.min(L,1-L);return Math.round(255*(L-a*Math.max(-1,Math.min(k-3,9-k,1))))};o='#'+[f(0),f(8),f(4)].map(q=>q.toString(16).padStart(2,'0')).join('')+al;FH.cc.set(v,o);return o}
+/* a context wrapper for the cached render: tracks each path's box (for fhShade) and darkens the colours set on it */
+function fhProxy(x){const B=a=>{const b=FH.bb||(FH.bb=[1e9,1e9,-1e9,-1e9]);for(let i=0;i<a.length;i+=2){b[0]=Math.min(b[0],a[i]);b[1]=Math.min(b[1],a[i+1]);b[2]=Math.max(b[2],a[i]);b[3]=Math.max(b[3],a[i+1])}};
+  const T={beginPath:()=>{FH.bb=null},moveTo:a=>B(a),lineTo:a=>B(a),quadraticCurveTo:a=>B(a),bezierCurveTo:a=>B(a),rect:a=>B([a[0],a[1],a[0]+a[2],a[1]+a[3]]),roundRect:a=>B([a[0],a[1],a[0]+a[2],a[1]+a[3]]),
+    arc:a=>B([a[0]-a[2],a[1]-a[2],a[0]+a[2],a[1]+a[2]]),ellipse:a=>{const r=Math.max(a[2],a[3]);B([a[0]-r,a[1]-r,a[0]+r,a[1]+r])}};
+  return new Proxy(x,{get(t,k){const v=t[k];if(typeof v!='function')return v;const tr=T[k];return tr?(...a)=>{tr(a);return v.apply(t,a)}:v.bind(t)},
+    set(t,k,v){if((k=='fillStyle'||k=='strokeStyle')&&typeof v=='string')v=fhCol(v);t[k]=v;return true}})}
+/* per-part cel shading: the right side of the shape just filled, clipped to it */
+function fhShade(f){const b=FH.bb;if(!b||typeof f!='string'||f[0]!='#')return;const w=b[2]-b[0],h=b[3]-b[1];if(w<5||h<4)return;if(f.length==9&&parseInt(f.slice(7),16)<190)return;if(f.length==5&&parseInt(f[4],16)<12)return;
+  const m=b[0]+w*.57;c.save();c.clip();c.fillStyle='rgba(16,6,10,.30)';c.fillRect(m,b[1]-1,b[2]-m+1,h+2);c.fillStyle='rgba(16,6,10,.10)';c.fillRect(b[0]+w*.5,b[1]-1,w*.07,h+2);c.restore()}
+/* ---- rugged touches (drawn by frontHero only in the firelit render) */
+function fhClipPoly(p,fn){c.save();c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.clip();fn();c.restore()}
+function fhTorso(cls,c1,tr){if(!FH.on)return;const dash=(col,lw,L,d=[1.6,1.6])=>{c.save();c.setLineDash(d);c.strokeStyle=col;c.lineWidth=lw;c.beginPath();for(const [a,b,e,f] of L){c.moveTo(a,b);c.lineTo(e,f)}c.stroke();c.restore()};
+  if(cls=='rogue')fhClipPoly([-26,-150,26,-150,23,-80,-23,-80],()=>dash('#8a6a4a',.8,[[-21,-146,-19,-84],[21,-146,19,-84],[-3,-146,-3,-90]]));
+  else if(cls=='warrior')fhClipPoly([-28,-152,28,-152,24,-82,-24,-82],()=>{c.strokeStyle='#00000040';c.lineWidth=.9;c.beginPath();for(const [x,y,l,a] of [[-15,-126,6,.5],[12,-138,5,-.4],[6,-104,7,.2],[-10,-98,4,-.6]]){c.moveTo(x,y);c.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l)}c.stroke();
+    for(const [x,y,r] of [[-18,-140,2.6],[15,-112,2.2]]){c.strokeStyle='#00000035';c.lineWidth=1;c.beginPath();c.arc(x,y,r,.4,2.6);c.stroke();c.strokeStyle='#ffffff22';c.beginPath();c.arc(x,y,r,3.5,5.7);c.stroke()}});
+  else fhClipPoly([-24,-150,24,-150,34,-10,-34,-10],()=>{c.strokeStyle='#2a1d17';c.globalAlpha=.6;c.lineWidth=.9;c.beginPath();for(let y=-140;y<-20;y+=11){c.moveTo(-2,y);c.lineTo(2,y+3);c.moveTo(2,y+5);c.lineTo(-1,y+8)}c.stroke();c.globalAlpha=1;
+    c.fillStyle='#120c0a';for(let i=0;i<9;i++){const x=-31+i*7.7;c.beginPath();c.moveTo(x-1.4,-10);c.lineTo(x,-13.5);c.lineTo(x+1.4,-10);c.fill()}})}
+/* frayed hem along the bottom edge of a cloak polygon (points [x,y,...] in order) */
+function fhHem(p,col){if(!FH.on)return;c.save();for(let i=0;i+3<p.length;i+=2){const [x0,y0,x1,y1]=[p[i],p[i+1],p[i+2],p[i+3]],n=Math.max(1,Math.round(Math.hypot(x1-x0,y1-y0)/6));
+  for(let k=0;k<n;k++){const t=(k+.5)/n,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;c.fillStyle='#120c0a';c.beginPath();c.moveTo(x-1.4,y+.6);c.lineTo(x,y-3);c.lineTo(x+1.4,y+.6);c.fill();if(k%2){c.strokeStyle=col;c.lineWidth=.7;c.beginPath();c.moveTo(x+2,y);c.lineTo(x+2.3,y+2.4);c.stroke()}}}c.restore()}
+/* pelt collar with a brass clasp at the neck (rogue: small grey pelt; warrior: thicker brown fur) */
+function fhCollar(cls,hy){if(!FH.on||cls=='mage')return;const w=cls=='warrior'?33:29,y=-150,col=cls=='warrior'?'#6d5a44':'#77706a',P=[];
+  for(let i=0;i<=16;i++){const t=i/16,a=Math.PI*(1.02+t*.96);P.push(Math.cos(a)*(i%2?w:w-4),y+Math.sin(a)*(i%2?9:6))}for(let i=0;i<=8;i++)P.push(w-2-i*(2*w-4)/8,y+3+(i%2?5:2));
+  poly(col,1.8,...P);c.strokeStyle='#00000040';c.lineWidth=.8;c.beginPath();for(let i=0;i<7;i++){c.moveTo(-w+11+i*(2*w-22)/6,y-2);c.lineTo(-w+12+i*(2*w-22)/6,y+3)}c.stroke();
+  circ(0,y+1,4.4,'#b8903e',1.6);circ(-1,y-.2,1.4,'#f0d08a')}
+/* stubble: only on a bare chin (Clean, War paint, Eye patch), clipped to the face, before anything that covers it */
+function fhStubble(lk,hy){if(!FH.on||![0,3,4].includes(lk.face||0))return;c.save();c.beginPath();c.ellipse(0,hy,16,18,0,0,TAU);c.clip();let q=5;const r=()=>(q=q*16807%2147483647)/2147483647;c.fillStyle='rgba(50,30,24,.45)';
+  for(let i=0;i<46;i++){const a=.15*Math.PI+r()*.7*Math.PI,rr=11+r()*5;c.fillRect(Math.cos(a)*rr,hy+4+Math.sin(a)*rr*.85,.8,.8)}c.restore()}
+/* the background: dark brick, a faint torch glow on the left, a vignette */
+function fhBg(x,W,H){x.fillStyle='#0b0909';x.fillRect(0,0,W,H);const bh=Math.max(5,H/22),bw=bh*2.15;let q=3;const r=()=>(q=q*16807%2147483647)/2147483647;
+  for(let y=0,row=0;y<H;y+=bh,row++)for(let X=-bw+(row%2)*bw/2;X<W;X+=bw){const v=13+r()*8;x.fillStyle=`rgb(${v+4|0},${v+1|0},${v|0})`;x.fillRect(X+1,y+1,bw-2,bh-2)}
+  let g=x.createRadialGradient(W*.05,H*.36,2,W*.05,H*.36,Math.max(W,H)*.75);g.addColorStop(0,'rgba(255,140,50,.30)');g.addColorStop(.35,'rgba(200,80,25,.11)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  g=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.28,W/2,H/2,Math.hypot(W,H)*.6);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.8)');x.fillStyle=g;x.fillRect(0,0,W,H)}
+/* the cached firelit figure: units x -110..110, y -290..20 (feet at 0,0), 3 px a unit */
+function fhRender(cls,w,lk){const key=cls+'|'+JSON.stringify(lk||{})+'|'+Object.entries(w||{}).filter(([s])=>s!='lk').map(([s,k])=>s+':'+k).join(',');let v=FH.cache.get(key);if(v)return v;
+  const S=3,X0=110,Y0=290,FW=220,FHh=310;v=document.createElement('canvas');v.width=FW*S;v.height=FHh*S;const x=v.getContext('2d');x.setTransform(S,0,0,S,X0*S,Y0*S);x.lineJoin='round';x.lineCap='round';
+  const real=c,was=S?.cls;if(S)S.cls=cls;c=fhProxy(x);FH.on=true;try{frontHero(cls,w,lk,0,{})}catch(e){console.error(e)}finally{FH.on=false;FH.bb=null;c=real;if(S)S.cls=was}
+  /* the warm rim on the left edges */
+  const im=x.getImageData(0,0,v.width,v.height),d=im.data,Wd=v.width,Hd=v.height;const A=i=>d[i*4+3]>130;
+  for(let y=0;y<Hd;y++)for(let X=0;X<Wd;X++){const i=y*Wd+X;if(!A(i))continue;const l=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];if(l<34)continue;let rim=0;
+    for(const [dx,dy,k] of [[-4,0,1],[-7,0,.6],[-4,-3,.75],[0,-4,.4],[-3,3,.5]]){const a=X+dx,b=y+dy;if(a<0||b<0||b>=Hd||!A(b*Wd+a)){rim=Math.max(rim,k)}}
+    if(rim){d[i*4]=Math.min(255,d[i*4]+195*rim);d[i*4+1]=Math.min(255,d[i*4+1]+96*rim);d[i*4+2]=Math.min(255,d[i*4+2]+26*rim)}}
+  x.putImageData(im,0,0);v.u={S,X0,Y0};if(FH.cache.size>30)FH.cache.delete(FH.cache.keys().next().value);FH.cache.set(key,v);return v}
+
+/* ---------- Player sprite from the restyled layers (engine helper) ----------
+   The class body (bald, no headgear) + greyscale layers tinted with the character's options, in the order of
+   gfx/work/chars/RESTYLE_LAYERS.md: skin, cloak and trim (when chosen), beard (face 1/2), then the helm (headgear shown
+   and a head item worn) or the hair and hat. Colours go through fhCol, the palette of the firelit portraits, so the menu
+   and the raid match. Built ONCE per character + options + head item into one cached sheet (same layout as the body);
+   each frame then draws one cell as before, weapon overlays on top. The layer images are let go after compositing.
+   At most 2 composites are kept (iPhone memory). While layers load (up to 8 s) nothing is drawn; after that whatever
+   is there is used. The circlet is thinned and drawn a little smaller (it read as a big gold ring). */
+const HC={cache:new Map,HS:['short','long','braid','ponytail','topknot','mohawk','shaved','wild']};
+/* [layer name, colour or null, flags] for this character */
+function hcLayers(cls,W0,lk0){const lk=lkClean(lk0||{},cls),W=W0||{},C=v=>fhCol(v),hc=C(hairCol(lk,cls)),L=[[cls+'__t_skin',C(SKIN[lk.skin??1])]];
+  const ch=W.chest,c1=hueOf(ch)?.[0]||icol(ch,0,cls=='mage'?'#4a4a6a':cls=='warrior'?'#7d7a74':'#5e1f23'),cape=C(CLOAK[lk.cloak]||(cls=='mage'?c1:cls=='warrior'?'#5a3a2a':c1));
+  if(lk.cloak)L.push([cls+'__t_cloak',cape]);if(lk.trim)L.push([cls+'__t_trim',C(TRIM[lk.trim])]);
+  if(lk.face==1)L.push([cls+'__h_beard',hc]);else if(lk.face==2)L.push([cls+'__h_longbeard',hc]);
+  if(!lk.helm&&W.head){L.push([cls+'__h_helm',C(hueOf(W.head)?.[0]||icol(W.head,0,'#7b808c'))],[cls+'__h_helm_x',null])}
+  else{if(!(cls=='rogue'&&lk.hat==1))L.push([cls+'__h_hair_'+HC.HS[lk.hs||0],hc]);
+    if(lk.hat==1)L.push([cls=='rogue'?'rogue__h_helm':cls+'__h_hat_hood',cape]);else if(lk.hat==2)L.push([cls+'__h_hat_bandana',C('#8c2a2a')]);else if(lk.hat==3)L.push([cls+'__h_hat_circlet',C(trimOf(lk)),'thin'])}
+  return L.filter(([n])=>artR('u',n))}
+const hcKey=(cls,W0,lk0)=>cls+'|'+JSON.stringify(lkClean(lk0||{},cls))+'|'+(W0?.head||'')+'|'+(W0?.chest||'');
+/* start loading what this character needs (menu preload, raid start) */
+function hcNeed(cls,W0,lk0){if(!ART||!AM.man)return[];const o=[artR('u',cls)];for(const [n] of hcLayers(cls,W0,lk0))o.push(artR('u',n));for(const r of o)if(r&&!r.st)artLoad(r);return o.filter(Boolean)}
+/* the composite record for this character, or null while it is not ready (artW tells whether to wait) */
+function hcGet(cls,W0,lk0){artW=false;if(!ART){artW=artPend();return null}const B=artR('u',cls);if(!B)return null;const key=hcKey(cls,W0,lk0);let e=HC.cache.get(key);if(e&&e.r)return e.r;
+  if(!e){e={t0:performance.now()};HC.cache.set(key,e)}const L=hcLayers(cls,W0,lk0),R=[B,...L.map(([n])=>artR('u',n))];for(const r of R)if(!r.st)artLoad(r);
+  const wait=R.some(r=>r.st==1)&&performance.now()-e.t0<8000;if(wait||B.st!=2){artW=wait||B.st==1&&performance.now()-e.t0<8000;if(!artW)artFB('u:'+cls);return null}
+  try{e.r=hcBuild(B,L)}catch(err){console.error(err);e.r=B}
+  /* let the layer images go (the body stays): they come back from the browser cache if the look changes */
+  for(const [n] of L){const r=artR('u',n);if(!r||r.st!=2)continue;const I=AM.imgs?.get(r.m.f);if(I){if(I.im?.close)I.im.close();AM.imgs.delete(r.m.f)}r.st=0;r.im=null;r.fl=null}
+  while(HC.cache.size>2){const [k,v]=HC.cache.entries().next().value;if(v.r?.im?.width&&v.r!==B)v.r.im.width=0;HC.cache.delete(k)}return e.r}
+function hcBuild(B,L){const w=B.m.cols*B.m.cell,h=B.m.rows*B.m.cell,cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.imageSmoothingEnabled=true;
+  x.drawImage(B.im,B.ox,B.oy,w,h,0,0,w,h);let sc=null;
+  for(const [n,col,fl] of L){const r=artR('u',n);if(!r||r.st!=2)continue;const s=(r.m.scale||(B.m.cell/r.m.cell))||1,lw=w/s,lh=h/s;
+    if(!col){x.drawImage(r.im,r.ox,r.oy,lw,lh,0,0,w,h);continue}
+    if(!sc){sc=document.createElement('canvas')}sc.width=lw;sc.height=lh;const y=sc.getContext('2d');y.drawImage(r.im,r.ox,r.oy,lw,lh,0,0,lw,lh);
+    y.globalCompositeOperation='multiply';y.fillStyle=col;y.fillRect(0,0,lw,lh);y.globalCompositeOperation='destination-in';y.drawImage(r.im,r.ox,r.oy,lw,lh,0,0,lw,lh);
+    if(fl=='thin'){/* thinner: keep only pixels whose neighbours are set too, then draw each cell at 80% about its centre */
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])y.drawImage(r.im,r.ox,r.oy,lw,lh,dx,dy,lw,lh);y.globalCompositeOperation='source-over';
+      const n0=r.m.cell,d=y.getImageData(0,0,lw,lh).data;for(let j=0;j<r.m.rows;j++)for(let i=0;i<r.m.cols;i++){let x0=n0,y0=n0,x1=-1,y1=-1;
+        for(let yy=0;yy<n0;yy+=1)for(let xx=0;xx<n0;xx+=1)if(d[((j*n0+yy)*lw+i*n0+xx)*4+3]>40){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy}
+        if(x1<0)continue;const cx=(x0+x1+1)/2,cy=(y0+y1+1)/2+(y1-y0)*.06,k=.8;x.drawImage(sc,i*n0,j*n0,n0,n0,(i*n0+cx-cx*k)*s,(j*n0+cy-cy*k)*s,n0*k*s,n0*k*s)}
+      continue}
+    y.globalCompositeOperation='source-over';x.drawImage(sc,0,0,lw,lh,0,0,w,h)}
+  if(sc)sc.width=0;return{k:'u',n:B.n,m:B.m,ox:0,oy:0,im:cv,st:2,ref:B.ref,f0:performance.now(),hc:1}}
+
 function paintFront(cv2,cls,w,lk,t,o={}){const x=cv2.getContext('2d'),r=Math.min(2,devicePixelRatio||1),W=cv2.clientWidth||cv2.width/r,H=cv2.clientHeight||cv2.height/r;
   if(cv2.width!==Math.round(W*r)||cv2.height!==Math.round(H*r)){cv2.width=Math.round(W*r);cv2.height=Math.round(H*r)}
   x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv2.width,cv2.height);
-  const k=o.bust?Math.min(W/80,H/86):Math.min(W/190,(H-10)/262)*(o.zoom||1),oy=o.bust?H*.46+172*k:H-8;
-  x.setTransform(r*k,0,0,r*k,r*W/2,r*oy);x.lineJoin='round';x.lineCap='round';
-  const real=c,was=S?.cls;c=x;try{if(S)S.cls=cls;frontHero(cls,w,lk,t,o)}catch(e){console.error(e)}finally{c=real;if(S)S.cls=was}}
+  x.setTransform(r,0,0,r,0,0);fhBg(x,W,H);
+  const k=o.bust?Math.min(W/80,H/86):Math.min(W/190,(H-10)/262)*(o.zoom||1),oy=(o.bust?H*.46+172*k:H-8)+(calm||!t?0:Math.sin(t*1.8)*1.2*k),v=fhRender(cls,w,lk),U=v.u;
+  x.imageSmoothingEnabled=true;x.drawImage(v,W/2-U.X0*k,oy-U.Y0*k,v.width/U.S*k,v.height/U.S*k)}
 
 const lifeOf=o=>({w:int(o?.w,0,9999,0),b:int(o?.b,0,1e9,0),k:int(o?.k,0,1e9,0),d:int(o?.d,0,1e9,0)}),hallClean=l=>(Array.isArray(l)?l:[]).filter(o=>o&&CN[o.cls]).slice(0,12).map(o=>({name:tidy(o.name).trim(),cls:o.cls,lvl:int(o.lvl,1,MAXLV,1),life:lifeOf(o.life)}));
 let S,stash,worn,pack=[],cloud={ref:null,state:'local',busy:false,due:0,wait:null};
@@ -2577,7 +2683,7 @@ function csTick(){if($('csel').hidden)return;const cv2=$('csc'),x=cv2.getContext
   x.strokeStyle='#3a3430';x.lineWidth=k*2;x.beginPath();x.ellipse(cx,fy,k*78,k*19,0,0,TAU);x.stroke();
   const glow=x.createRadialGradient(cx,fy-k*120,0,cx,fy-k*120,k*170);glow.addColorStop(0,'rgba(255,200,120,.16)');glow.addColorStop(1,'rgba(255,200,120,0)');x.fillStyle=glow;x.fillRect(0,0,W,H);
   // the hero
-  const z=k*1.25;x.setTransform(r*z,0,0,r*z,r*cx,r*(fy+4*k));x.lineJoin='round';x.lineCap='round';c=x;const was=S?.cls;try{if(S)S.cls=o.cls||'rogue';artFront(o.cls||'rogue',t)||frontHero(o.cls||'rogue',o.worn||{},o.lk,t)}catch(e){console.error(e)}finally{c=real;if(S)S.cls=was}
+  const z=k*1.25;x.setTransform(r*z,0,0,r*z,r*cx,r*(fy+4*k));x.lineJoin='round';x.lineCap='round';c=x;const was=S?.cls;try{if(S)S.cls=o.cls||'rogue';artFront(o.cls||'rogue',t,o.worn||{},o.lk)||frontHero(o.cls||'rogue',o.worn||{},o.lk,t)}catch(e){console.error(e)}finally{c=real;if(S)S.cls=was}
   // dust in the torchlight
   x.setTransform(r,0,0,r,0,0);if(!calm)for(let i=0;i<14;i++){const a=(t*.03+i*.137)%1,b=(t*.05+i*.29)%1;x.globalAlpha=.25+.2*Math.sin(t*2+i);x.fillStyle='#ffd9a0';x.beginPath();x.arc(cx+(a-.5)*k*320,fy-b*k*300,1.4,0,TAU);x.fill()}x.globalAlpha=1;
   x.fillStyle='rgba(0,0,0,.55)';const v=x.createRadialGradient(cx,H*.5,Math.min(W,H)*.3,cx,H*.5,Math.max(W,H)*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.7)');x.fillStyle=v;x.fillRect(0,0,W,H);
@@ -2679,7 +2785,7 @@ let newCls='rogue';const ABOUT={rogue:'Quick and quiet. Shoot from afar, creep i
 function pickCls(k){newCls=k;for(const q of ['rogue','warrior','mage']){const e=$('cc-'+q);e.classList.toggle('on',q==k);e.setAttribute('aria-pressed',q==k)}$('cabout').textContent=ABOUT[k];$('cgo').textContent='Next: name and look'}
 for(const q of ['rogue','warrior','mage'])$('cc-'+q).addEventListener('click',()=>pickCls(q));
 function classScreen(){pickCls(newCls);mode='menu';$('cls').hidden=false;$('title').hidden=$('home').hidden=$('over').hidden=$('hud').hidden=$('kit').hidden=$('panel').hidden=true;
-  for(const k of ['rogue','warrior','mage']){const e=$('c-'+k).getContext('2d'),real=c;e.setTransform(1,0,0,1,0,0);e.clearRect(0,0,220,260);k!='rogue'?e.setTransform(k=='mage'?3.7:3.2,0,0,k=='mage'?3.7:3.2,110,150):e.setTransform(4.200,0,0,4.200,110,138);c=e;oval(0,15,23,9,'#00000066');k=='rogue'?heroR({x:0,y:0,a:-Math.PI/2,hit:0},0,{...BASE.rogue,lk:lkClean({},k)},'crossbow',1):k=='warrior'?heroW({x:0,y:0,a:-Math.PI/2,hit:0},0,{...BASE.warrior,lk:lkClean({},k)},'thrown',1):heroM({x:0,y:0,a:-Math.PI/2,hit:0},0,{...BASE.mage,lk:lkClean({},k)},'bolt',1);c=real}$('cgo').focus({preventScroll:true})}
+  for(const k of ['rogue','warrior','mage'])paintFront($('c-'+k),k,BASE[k],lkClean({},k),0,{zoom:1.3});$('cgo').focus({preventScroll:true})}
 $('cgo').addEventListener('click',()=>lookScreen(false));
 let mk={cls:'rogue',name:'',lk:lkClean({},'rogue'),edit:false};
 function lookScreen(edit){mk=edit?{cls:S.cls,name:S.name,lk:{...S.lk},edit:true}:{cls:newCls,name:'',lk:lkClean({},newCls),edit:false};mkBack=mode;$('mkn').value=mk.name;$('mkn').placeholder=CN[mk.cls];$('mkgo').textContent=edit?'Save':'Begin';$('mkt').textContent=edit?'Name and look':'Your '+CN[mk.cls].toLowerCase();$('cls').hidden=true;$('make').hidden=false;mkDraw();$('mkgo').focus({preventScroll:true})}
@@ -4132,7 +4238,7 @@ addEventListener('resize',()=>{size();letGo();topb();home=rest()});
 function refit(){const m=$('vp');if(m&&window.visualViewport&&Math.abs(visualViewport.scale-1)>.01){const c0=m.content;m.content=c0.replace('minimum-scale=1','minimum-scale=1.01');requestAnimationFrame(()=>m.content=c0)}window.scrollTo(0,0);document.documentElement.scrollLeft=document.body.scrollLeft=0;size();hv=null;home=rest()}
 const refitSoon=()=>{for(const t of [0,120,350,800])setTimeout(refit,t)};
 for(const ev of ['orientationchange','pageshow','focus'])addEventListener(ev,refitSoon);window.visualViewport?.addEventListener('resize',refitSoon);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refitSoon()});screen.orientation?.addEventListener?.('change',refitSoon);size();let home=rest();
-const done=(f,o)=>{c.fillStyle=f;c.fill();if(o){c.strokeStyle=INK;c.lineWidth=o;c.stroke()}};
+const done=(f,o)=>{c.fillStyle=f;c.fill();if(FH.on)fhShade(f);if(o){c.strokeStyle=INK;c.lineWidth=o;c.stroke()}};
 const circ=(x,y,r,f,o)=>{c.beginPath();c.arc(x,y,r,0,TAU);done(f,o)},oval=(x,y,a,b,f,q=0,o)=>{c.beginPath();c.ellipse(x,y,a,b,q,0,TAU);done(f,o)},box=(x,y,w,h,r,f,o)=>{c.beginPath();c.roundRect(x,y,w,h,r);done(f,o)},poly=(f,o,...q)=>{c.beginPath();for(let i=0;i<q.length;i+=2)c.lineTo(q[i],q[i+1]);c.closePath();done(f,o)};
 const star=(n,j)=>{const p=new Path2D;for(let i=0;i<n*2;i++){const a=i*Math.PI/n,r=i%2?.74-j*sr():1-.12*sr();p.lineTo(Math.cos(a)*r,Math.sin(a)*r)}p.closePath();return p},STARS=Array.from({length:6},()=>star(9+(sr()*4|0),.1));
 const GQ=['#d8cdb8','#57c4e6','#b27cff','#ff9c3c'];
@@ -4356,7 +4462,7 @@ function artHeroAnim(p,s,cls,gun){const v=artMove(s,p.x,p.y);let a='idle',pr=-1;
   else if(p.hd>0||p.bk>0)a='block';else if(p.hit>0&&v<40){a='hit';pr=1-p.hit/.18}
   else if(v>125)a='run';else if(v>14)a=cls=='rogue'&&v<100?'sneak':'walk';
   if(lp>=0)s.sl=artT;s.a=a;s.pr=pr;return a}
-function artHero(p,t,w,gun,still){if(!ART){if(artPend())return true;artFB('hero');return false}const sc0=c===artC0?1:.8;const cls=S?.cls||'rogue',B=artGet('u',cls);if(!B)return artW;
+function artHero(p,t,w,gun,still){if(!ART){if(artPend())return true;artFB('hero');return false}const sc0=c===artC0?1:.8;const cls=S?.cls||'rogue',B=hcGet(cls,w,w?.lk||S?.lk);if(!B)return artW;
   const s=G&&p===G.p?p._as||(p._as={}):ARTHS;w=plain(w||{});const M=w.charm;
   if(M){const k=c.createRadialGradient(p.x,p.y,4,p.x,p.y,34),q={ember:'255,140,50',stone1:'110,215,240',tusk:'255,214,140'}[M]||'255,214,140';k.addColorStop(0,`rgba(${q},.5)`);k.addColorStop(1,`rgba(${q},0)`);circ(p.x,p.y,34,k)}
   if(p.frz>0)circ(p.x,p.y,27,'#ff5a3c40');if(p.srg>0)circ(p.x,p.y,24,'#b5a3f050');if(!still)oval(p.x+4,p.y+7,19,16,'#00000055');
@@ -4367,7 +4473,7 @@ function artHero(p,t,w,gun,still){if(!ART){if(artPend())return true;artFB('hero'
 /* As soon as the manifest is in: the sheets the menu screens and the town use, small first, in the background */
 function artMenuPre(){if(!ART)return;for(const k of ['rogue','warrior','mage'])artGet('u',k);
   const L=[['warrior',{}],['rogue',{}],['mage',{}]];try{for(const o of F?.slots||[])if(o?.cls)L.unshift([o.cls,o.worn||{}])}catch(e){}
-  setTimeout(()=>{for(const [k,w] of L)try{const v=plain(w);artGear(k,v,'',false);artGear(k,v,'blade',true);if(w.weapon=='blunderbuss'||w.melee=='blunderbuss')artGear(k,v,'blunderbuss',false)}catch(e){}
+  setTimeout(()=>{try{for(const o of F?.slots||[])if(o?.cls)hcNeed(o.cls,o.worn||{},o.lk)}catch(e){}for(const [k,w] of L)try{const v=plain(w);artGear(k,v,'',false);artGear(k,v,'blade',true);if(w.weapon=='blunderbuss'||w.melee=='blunderbuss')artGear(k,v,'blunderbuss',false)}catch(e){}
     setTimeout(()=>{artGet('p','town_lamp');artGet('u','merchant');artGet('u','blacksmith');artGet('u','aldric');
       setTimeout(()=>{for(const [n,g] of Object.entries(AM.man?.ground||{}))if(/^town_/.test(n)&&g.img)artImg(g.img)},300)},150)},50)}
 /* ---------- enemies ---------- */
@@ -4546,7 +4652,7 @@ function artPreload(){AM.pre=G;AM.want.length=0;AM.t0=artT;if(!G.wxk)artWxPick()
   /* only the overlays of the kit worn now (each can be a big sheet); a swap mid-raid loads lazily */
   const w=plain(G.worn||{}),cls=S.cls||'rogue',ov=n=>{if(artR('u',n))U.add(n)};for(const [k,off] of [[w.melee,0],[w.off,1],[w.weapon,0]])if(k){ov(cls+'__'+(off?'off_':'')+k);
     const q=cls=='warrior'?(off?ARTSH[k]||'off_'+(ARTW[k]||'axe'):ARTW[k]):cls=='rogue'?ARTR[k]:ARTM[k];if(q)ov(cls+'__'+q)}ov(cls+'__blunderbuss');
-  const add=(k,n)=>{const r=artR(k,n);if(r&&r.st<2){if(!r.st)artLoad(r);AM.want.push(r)}};for(const n of U)add('u',n);for(const n of (id=='arena'||id=='depths'?ARTARENA:ARTPROPS))add('p',n);
+  const add=(k,n)=>{const r=artR(k,n);if(r&&r.st<2){if(!r.st)artLoad(r);AM.want.push(r)}};for(const n of U)add('u',n);for(const r of hcNeed(cls,G.worn||{},S.lk))if(r.st<2)AM.want.push(r);for(const n of (id=='arena'||id=='depths'?ARTARENA:ARTPROPS))add('p',n);
   const g=AM.man.ground?.[id];if(g){const S0=g.tile,ci=Math.floor(START.x/S0),cj=Math.floor(START.y/S0);for(let j=cj-1;j<=cj+1;j++)for(let i=ci-1;i<=ci+1;i++)if(i>=0&&j>=0&&i<g.cols&&j<g.rows&&g.have.includes(j*g.cols+i))AM.want.push(artGTile(g,i,j))}}
 /* screen-space indicator while the map's art is still arriving (never blocks play) */
 function artBusy(){if(!ART||!AM.want.length)return;let n=0;for(const r of AM.want)if(r.st>=2)n++;if(n>=AM.want.length||artT-AM.t0>15){AM.want.length=0;return}
@@ -4622,7 +4728,7 @@ function artWx1(cx,cy){if(!artWxOn()||AM.off?.wx){WX.t=artT;return}const k=G.wxk
 function artFxGlow(x,y,r,q,a){if(!ART)return;const g0=c.globalAlpha,op=c.globalCompositeOperation;c.globalCompositeOperation='lighter';c.globalAlpha=g0*a;const g=artGlow(q);c.drawImage(g,x-r,y-r,r*2,r*2);c.globalCompositeOperation=op;c.globalAlpha=g0}
 const artHex=h=>{if(typeof h!='string'||h[0]!='#'||h.length<7)return'255,227,154';const v=parseInt(h.slice(1,7),16);return((v>>16)&255)+','+((v>>8)&255)+','+(v&255)};
 /* the class picker shows the new body standing (row 2 faces the camera), when its sheet is in */
-function artFront(cls,t){if(!ART){if(artPend())return true;artFB('front');return false}const r=artGet('u',cls);if(!r)return artW;const sm=c.imageSmoothingEnabled;c.imageSmoothingEnabled=true;
+function artFront(cls,t,w,lk){if(!ART){if(artPend())return true;artFB('front');return false}const r=w?hcGet(cls,w,lk):artGet('u',cls);if(!r)return artW;const sm=c.imageSmoothingEnabled;c.imageSmoothingEnabled=true;
   artPut(r,2,artCol(r,'idle',-1,calm?0:t),0,-62,2.3);c.imageSmoothingEnabled=sm;return true}
 /* ---------- in reach: a thin red outline round enemies the hero can hit right now (New and Classic) ----------
    Reach is the game's own targeting: melee T.reach+st.reach to the foe's edge (rogue, warrior), and the equipped
