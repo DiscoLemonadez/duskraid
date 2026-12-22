@@ -1463,7 +1463,7 @@ function fhRender(cls,w,lk){const key=cls+'|'+JSON.stringify(lk||{})+'|'+Object.
    and the raid match. Built ONCE per character + options + head item into one cached sheet (same layout as the body);
    each frame then draws one cell as before, weapon overlays on top. The layer images are let go after compositing.
    At most 2 composites are kept (iPhone memory). While layers load (up to 8 s) nothing is drawn; after that whatever
-   is there is used. The circlet is thinned and drawn a little smaller (it read as a big gold ring). */
+   is there is used. Layers are multiplied by fhCol(option colour), as RESTYLE_LAYERS.md says. */
 const HC={cache:new Map,HS:['short','long','braid','ponytail','topknot','mohawk','shaved','wild']};
 /* [layer name, colour or null, flags] for this character */
 function hcLayers(cls,W0,lk0){const lk=lkClean(lk0||{},cls),W=W0||{},C=v=>fhCol(v),hc=C(hairCol(lk,cls)),L=[[cls+'__t_skin',C(SKIN[lk.skin??1])]];
@@ -1472,7 +1472,7 @@ function hcLayers(cls,W0,lk0){const lk=lkClean(lk0||{},cls),W=W0||{},C=v=>fhCol(
   if(lk.face==1)L.push([cls+'__h_beard',hc]);else if(lk.face==2)L.push([cls+'__h_longbeard',hc]);
   if(!lk.helm&&W.head){L.push([cls+'__h_helm',C(hueOf(W.head)?.[0]||icol(W.head,0,'#7b808c'))],[cls+'__h_helm_x',null])}
   else{if(!(cls=='rogue'&&lk.hat==1))L.push([cls+'__h_hair_'+HC.HS[lk.hs||0],hc]);
-    if(lk.hat==1)L.push([cls=='rogue'?'rogue__h_helm':cls+'__h_hat_hood',cape]);else if(lk.hat==2)L.push([cls+'__h_hat_bandana',C('#8c2a2a')]);else if(lk.hat==3)L.push([cls+'__h_hat_circlet',C(trimOf(lk)),'thin'])}
+    if(lk.hat==1)L.push([cls=='rogue'?'rogue__h_helm':cls+'__h_hat_hood',cape]);else if(lk.hat==2)L.push([cls+'__h_hat_bandana',C('#8c2a2a')]);else if(lk.hat==3)L.push([cls+'__h_hat_circlet',C(trimOf(lk))])}
   return L.filter(([n])=>artR('u',n))}
 const hcKey=(cls,W0,lk0)=>cls+'|'+JSON.stringify(lkClean(lk0||{},cls))+'|'+(W0?.head||'')+'|'+(W0?.chest||'');
 /* start loading what this character needs (menu preload, raid start) */
@@ -1487,16 +1487,10 @@ function hcGet(cls,W0,lk0){artW=false;if(!ART){artW=artPend();return null}const 
   while(HC.cache.size>2){const [k,v]=HC.cache.entries().next().value;if(v.r?.im?.width&&v.r!==B)v.r.im.width=0;HC.cache.delete(k)}return e.r}
 function hcBuild(B,L){const w=B.m.cols*B.m.cell,h=B.m.rows*B.m.cell,cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.imageSmoothingEnabled=true;
   x.drawImage(B.im,B.ox,B.oy,w,h,0,0,w,h);let sc=null;
-  for(const [n,col,fl] of L){const r=artR('u',n);if(!r||r.st!=2)continue;const s=(r.m.scale||(B.m.cell/r.m.cell))||1,lw=w/s,lh=h/s;
+  for(const [n,col] of L){const r=artR('u',n);if(!r||r.st!=2)continue;const s=(r.m.scale||(B.m.cell/r.m.cell))||1,lw=w/s,lh=h/s;
     if(!col){x.drawImage(r.im,r.ox,r.oy,lw,lh,0,0,w,h);continue}
     if(!sc){sc=document.createElement('canvas')}sc.width=lw;sc.height=lh;const y=sc.getContext('2d');y.drawImage(r.im,r.ox,r.oy,lw,lh,0,0,lw,lh);
     y.globalCompositeOperation='multiply';y.fillStyle=col;y.fillRect(0,0,lw,lh);y.globalCompositeOperation='destination-in';y.drawImage(r.im,r.ox,r.oy,lw,lh,0,0,lw,lh);
-    if(fl=='thin'){/* thinner: keep only pixels whose neighbours are set too, then draw each cell at 80% about its centre */
-      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])y.drawImage(r.im,r.ox,r.oy,lw,lh,dx,dy,lw,lh);y.globalCompositeOperation='source-over';
-      const n0=r.m.cell,d=y.getImageData(0,0,lw,lh).data;for(let j=0;j<r.m.rows;j++)for(let i=0;i<r.m.cols;i++){let x0=n0,y0=n0,x1=-1,y1=-1;
-        for(let yy=0;yy<n0;yy+=1)for(let xx=0;xx<n0;xx+=1)if(d[((j*n0+yy)*lw+i*n0+xx)*4+3]>40){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy}
-        if(x1<0)continue;const cx=(x0+x1+1)/2,cy=(y0+y1+1)/2+(y1-y0)*.06,k=.8;x.drawImage(sc,i*n0,j*n0,n0,n0,(i*n0+cx-cx*k)*s,(j*n0+cy-cy*k)*s,n0*k*s,n0*k*s)}
-      continue}
     y.globalCompositeOperation='source-over';x.drawImage(sc,0,0,lw,lh,0,0,w,h)}
   if(sc)sc.width=0;return{k:'u',n:B.n,m:B.m,ox:0,oy:0,im:cv,st:2,ref:B.ref,f0:performance.now(),hc:1}}
 
