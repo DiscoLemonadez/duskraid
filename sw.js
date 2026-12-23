@@ -4,7 +4,7 @@
    copy is always the right one: they come from the cache first. The page, its manifests and everything else come from
    the network first; the stored copy is used when the network fails or answers with an error (404/500), and a page that
    takes longer than 4 s to load is answered from the cache meanwhile. */
-const NAME = 'duskraid-77cf4fbe77';
+const NAME = 'duskraid-48d08544f9';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const put = (req, res) => caches.open(NAME).then(c => c.put(req, res)).catch(() => {});   /* full storage etc: just don't keep it */
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).catch(() => {}).then(() => self.skipWaiting())));
